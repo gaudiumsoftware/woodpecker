@@ -35,6 +35,15 @@
       "blocked": {
         "reason": "Approval required for: {rule}",
         "changed_files": "{count} changed file | {count} changed files"
+      },
+      "drawer": {
+        "close": "Close",
+        "status": "Status",
+        "exit_code": "Exit code",
+        "start": "Start",
+        "history": "Last runs",
+        "yaml": "Step YAML",
+        "anchor": "Inherited from the anchor"
       }
     }
   }

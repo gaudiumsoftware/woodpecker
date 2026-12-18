@@ -35,6 +35,15 @@
       "blocked": {
         "reason": "Aprovação exigida para: {rule}",
         "changed_files": "{count} arquivo alterado | {count} arquivos alterados"
+      },
+      "drawer": {
+        "close": "Fechar",
+        "status": "Status",
+        "exit_code": "Código de saída",
+        "start": "Início",
+        "history": "Últimas execuções",
+        "yaml": "YAML do step",
+        "anchor": "Herdado da âncora"
       }
     }
   }
