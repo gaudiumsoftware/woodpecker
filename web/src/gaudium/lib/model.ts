@@ -49,6 +49,8 @@ export interface Layout {
   positions: Map<string, LayoutPosition>;
   edges: Array<GraphEdge & { path: string }>;
   collapsed: Map<number, number>;
+  width: number;
+  height: number;
 }
 
 export interface CriticalSegment {
