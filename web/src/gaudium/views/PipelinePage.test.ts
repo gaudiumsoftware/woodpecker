@@ -318,6 +318,20 @@ describe('pipelinePage', () => {
       expect(edges).toEqual(expect.arrayContaining(['build->unit', 'build->test', 'unit->integration']));
     });
 
+    // After "restart failed" the router opens #43 and the page can stay mounted.
+    it('shows the reused workflows of the restart it switches to', async () => {
+      const wrapper = mountPage(failedPipeline());
+      await flushPromises();
+      expect(wrapper.findAll('.g-block--reused')).toHaveLength(0);
+
+      pipeline.value = partialRestartPipeline();
+      await flushPromises();
+
+      expect(getPipeline).toHaveBeenCalledWith(7, 41);
+      expect(workflowBlock(wrapper, 'build').classes()).toContain('g-block--reused');
+      expect(workflowBlock(wrapper, 'build').text()).toContain('in #41');
+    });
+
     it('opens a reused workflow with a link to #41, and a step click opens that step in #41', async () => {
       const wrapper = await mountRestart();
       await workflowBlock(wrapper, 'build').trigger('click');
