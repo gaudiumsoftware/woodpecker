@@ -30,13 +30,13 @@ vi.mock('../views/repo/RepoLayout.vue', () => ({ default: 'gaudium repo layout' 
 vi.mock('../views/repo/RepoPipelinesView.vue', () => ({ default: 'gaudium repo pipelines' }));
 vi.mock('../views/repo/RepoBranchesView.vue', () => ({ default: 'gaudium repo branches' }));
 vi.mock('../views/repo/RepoBranchView.vue', () => ({ default: 'gaudium repo branch' }));
+vi.mock('../views/repo/RepoPullRequestsView.vue', () => ({ default: 'gaudium repo pull requests' }));
+vi.mock('../views/repo/RepoPullRequestView.vue', () => ({ default: 'gaudium repo pull request' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
-  'repo-pull-requests',
-  'repo-pull-request',
   'repo-pipeline-changed-files',
   'repo-pipeline-config',
   'repo-pipeline-errors',
@@ -152,6 +152,8 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('repo'))).toBe('gaudium repo pipelines');
     expect(await viewOf(byName('repo-branches'))).toBe('gaudium repo branches');
     expect(await viewOf(byName('repo-branch'))).toBe('gaudium repo branch');
+    expect(await viewOf(byName('repo-pull-requests'))).toBe('gaudium repo pull requests');
+    expect(await viewOf(byName('repo-pull-request'))).toBe('gaudium repo pull request');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {
