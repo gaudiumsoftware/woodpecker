@@ -63,6 +63,11 @@
         "history": "Last runs",
         "yaml": "Step YAML",
         "anchor": "Inherited from the anchor"
+      },
+      "deploy": {
+        "intro": "Creates a pipeline with the {event} event from commit {commit}.",
+        "target_placeholder": "e.g. production, staging",
+        "task_placeholder": "Optional, e.g. migrate"
       }
     },
     "ui": {

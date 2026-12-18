@@ -63,6 +63,11 @@
         "history": "Últimas execuções",
         "yaml": "YAML do step",
         "anchor": "Herdado da âncora"
+      },
+      "deploy": {
+        "intro": "Cria um pipeline com o evento {event} a partir do commit {commit}.",
+        "target_placeholder": "ex.: produção, homologação",
+        "task_placeholder": "Opcional, ex.: migrar"
       }
     },
     "ui": {
