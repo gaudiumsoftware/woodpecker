@@ -64,6 +64,9 @@
         "yaml": "YAML do step",
         "anchor": "Herdado da âncora"
       }
+    },
+    "ui": {
+      "close": "Fechar"
     }
   }
 }

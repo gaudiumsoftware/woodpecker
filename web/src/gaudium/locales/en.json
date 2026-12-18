@@ -64,6 +64,9 @@
         "yaml": "Step YAML",
         "anchor": "Inherited from the anchor"
       }
+    },
+    "ui": {
+      "close": "Close"
     }
   }
 }
