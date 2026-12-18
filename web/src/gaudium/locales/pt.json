@@ -1,7 +1,9 @@
 {
   "gaudium": {
     "pipeline": {
+      "page": "Página do pipeline",
       "classic_page": "Página de pipeline clássica",
+      "classic_page_desc": "Mostra a página original do Woodpecker, sem os blocos, a linha do tempo e a gaveta do step.",
       "variants": "{count} variantes",
       "variants_short": "×{count}",
       "parallel": "em paralelo",

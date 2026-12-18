@@ -1,7 +1,9 @@
 {
   "gaudium": {
     "pipeline": {
+      "page": "Pipeline page",
       "classic_page": "Classic pipeline page",
+      "classic_page_desc": "Shows the original Woodpecker page, without the blocks, the timeline and the step drawer.",
       "variants": "{count} variants",
       "variants_short": "×{count}",
       "parallel": "in parallel",
