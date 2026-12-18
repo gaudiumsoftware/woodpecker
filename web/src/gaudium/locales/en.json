@@ -406,6 +406,14 @@
         "slots": "Slots per agent",
         "slots_used": "{used}/{total} in use",
         "no_agents": "No agent in contact."
+      },
+      "forges": {
+        "primary": "primary",
+        "delete_title": "Delete {name}?",
+        "loading": "Loading the forge…",
+        "columns": {
+          "forge": "Forge"
+        }
       }
     },
     "agents": {

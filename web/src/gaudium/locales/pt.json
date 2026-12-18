@@ -406,6 +406,14 @@
         "slots": "Vagas por agente",
         "slots_used": "{used}/{total} em uso",
         "no_agents": "Nenhum agente em contato."
+      },
+      "forges": {
+        "primary": "principal",
+        "delete_title": "Excluir {name}?",
+        "loading": "Carregando a forja…",
+        "columns": {
+          "forge": "Forja"
+        }
       }
     },
     "agents": {
