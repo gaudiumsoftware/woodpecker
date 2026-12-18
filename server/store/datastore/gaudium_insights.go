@@ -15,8 +15,9 @@
 package datastore
 
 import (
-	"errors"
+	"cmp"
 	"slices"
+	"strings"
 
 	"xorm.io/builder"
 
@@ -27,6 +28,7 @@ import (
 var _ store.GaudiumStore = new(storage)
 
 type gaudiumPipelineRow struct {
+	ID       int64              `xorm:"id"`
 	RepoID   int64              `xorm:"repo_id"`
 	Number   int64              `xorm:"number"`
 	Status   model.StatusValue  `xorm:"status"`
@@ -92,9 +94,149 @@ func (s storage) RecentPipelineStatuses(repoIDs []int64, n int) (map[int64]*mode
 	return recent, nil
 }
 
-// RepoInsights is not implemented yet.
-func (s storage) RepoInsights(int64) (*model.RepoInsights, error) {
-	return nil, errors.New("repository insights are not implemented yet")
+const (
+	insightsPipelines     = 50 // pipelines behind the rates and medians
+	insightsStepPipelines = 20 // finished pipelines behind the failing steps
+	insightsMaxSteps      = 10
+)
+
+// RepoInsights returns the health metrics of a repository with two queries: its
+// last 50 pipelines, then its steps grouped over the last 20 finished among them.
+func (s storage) RepoInsights(repoID int64) (*model.RepoInsights, error) {
+	pipelines := make([]*gaudiumPipelineRow, 0, insightsPipelines)
+	if err := s.engine.Table("pipelines").
+		Cols("id", "repo_id", "number", "status", "event", "created", "started", "finished").
+		Where("repo_id = ?", repoID).
+		Desc("number").
+		Limit(insightsPipelines).
+		Find(&pipelines); err != nil {
+		return nil, err
+	}
+
+	insights := &model.RepoInsights{
+		Sample:       int64(len(pipelines)),
+		FailingSteps: []model.StepFailures{},
+	}
+
+	var finished, successes int64
+	var durations, waits []int64
+	stepPipelineIDs := make([]int64, 0, insightsStepPipelines)
+	for _, p := range pipelines {
+		if p.Started > 0 {
+			waits = append(waits, p.Started-p.Created)
+		}
+		if !pipelineFinished(p.Status) {
+			continue
+		}
+		finished++
+		if len(stepPipelineIDs) < insightsStepPipelines {
+			stepPipelineIDs = append(stepPipelineIDs, p.ID)
+		}
+		if p.Status == model.StatusSuccess {
+			successes++
+		}
+		if d, ok := successDuration(p); ok {
+			durations = append(durations, d)
+		}
+	}
+
+	if finished > 0 {
+		rate := float64(successes) / float64(finished)
+		insights.SuccessRate = &rate
+	}
+	insights.FailedCount = finished - successes
+	insights.SampleSuccess = successes
+	insights.MedianSuccessDuration = median(durations)
+	insights.MedianQueueWait = median(waits)
+
+	if len(stepPipelineIDs) == 0 {
+		return insights, nil
+	}
+
+	failingSteps, err := s.failingSteps(stepPipelineIDs)
+	if err != nil {
+		return nil, err
+	}
+	insights.FailingSteps = failingSteps
+	if len(failingSteps) > 0 {
+		unstable := failingSteps[0]
+		insights.UnstableStep = &unstable
+	}
+
+	return insights, nil
+}
+
+// failingSteps counts, by step name, the runs and the failures over the given
+// pipelines. An allowed failure (failure: ignore) is a run but not a failure.
+// Only steps that failed are returned, most failures first, then by name.
+func (s storage) failingSteps(pipelineIDs []int64) ([]model.StepFailures, error) {
+	type stepGroup struct {
+		Name    string            `xorm:"name"`
+		State   model.StatusValue `xorm:"state"`
+		Failure string            `xorm:"failure"`
+		Total   int64             `xorm:"total"`
+	}
+	groups := make([]*stepGroup, 0)
+	if err := s.engine.Table("steps").
+		Select("name, state, failure, COUNT(*) AS total").
+		Where(builder.In("pipeline_id", pipelineIDs)).
+		GroupBy("name, state, failure").
+		Find(&groups); err != nil {
+		return nil, err
+	}
+
+	byName := make(map[string]*model.StepFailures)
+	for _, g := range groups {
+		if !stepRan(g.State) {
+			continue
+		}
+		step, ok := byName[g.Name]
+		if !ok {
+			step = &model.StepFailures{Name: g.Name}
+			byName[g.Name] = step
+		}
+		step.Runs += g.Total
+		if (g.State == model.StatusFailure || g.State == model.StatusError) && g.Failure != model.FailureIgnore {
+			step.Failures += g.Total
+		}
+	}
+
+	failing := make([]model.StepFailures, 0, len(byName))
+	for _, step := range byName {
+		if step.Failures > 0 {
+			failing = append(failing, *step)
+		}
+	}
+	slices.SortFunc(failing, func(a, b model.StepFailures) int {
+		if a.Failures != b.Failures {
+			return cmp.Compare(b.Failures, a.Failures)
+		}
+		return strings.Compare(a.Name, b.Name)
+	})
+	if len(failing) > insightsMaxSteps {
+		failing = failing[:insightsMaxSteps]
+	}
+	return failing, nil
+}
+
+// pipelineFinished tells whether a pipeline reached a final status.
+func pipelineFinished(status model.StatusValue) bool {
+	switch status {
+	case model.StatusCreated, model.StatusPending, model.StatusRunning, model.StatusBlocked:
+		return false
+	default:
+		return true
+	}
+}
+
+// stepRan tells whether a step ran to an end, which makes it a run.
+func stepRan(state model.StatusValue) bool {
+	switch state {
+	case model.StatusSuccess, model.StatusFailure, model.StatusError, model.StatusKilled:
+		return true
+	default:
+		return false
+	}
 }
 
 // successDuration is how long a successful pipeline ran.

@@ -15,6 +15,7 @@
 package datastore
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -148,4 +149,162 @@ func TestGaudiumRecentPipelineStatusesWithoutRepos(t *testing.T) {
 	recent, err := s.RecentPipelineStatuses([]int64{}, 10)
 	require.NoError(t, err)
 	assert.Empty(t, recent)
+}
+
+// insightsPipeline is a pipeline with an explicit id, so steps can point to it, that
+// waited wait seconds in the queue (wait < 0: never started) and, when finished, ran
+// duration seconds.
+func insightsPipeline(repoID, number int64, status model.StatusValue, wait, duration int64) *model.Pipeline {
+	created := 2_000_000 + number*1000
+	p := &model.Pipeline{ID: repoID*1000 + number, RepoID: repoID, Number: number, Status: status, Event: model.EventPush, Created: created}
+	if wait >= 0 {
+		p.Started = created + wait
+		if duration >= 0 {
+			p.Finished = p.Started + duration
+		}
+	}
+	return p
+}
+
+func insightsStep(pipeline *model.Pipeline, pid int, name string, state model.StatusValue, failure string) *model.Step {
+	return &model.Step{PipelineID: pipeline.ID, PID: pid, Name: name, State: state, Failure: failure}
+}
+
+func insertGaudiumSteps(t *testing.T, s *storage, steps ...*model.Step) {
+	t.Helper()
+	_, err := s.engine.Insert(steps)
+	require.NoError(t, err)
+}
+
+func int64Ptr(v int64) *int64 { return &v }
+
+func TestGaudiumRepoInsightsEmptyRepository(t *testing.T) {
+	s, closer := newTestStore(t, new(model.Pipeline), new(model.Step))
+	defer closer()
+
+	// Another repository has pipelines.
+	insertGaudiumPipelines(t, s, insightsPipeline(2, 1, model.StatusSuccess, 5, 10))
+
+	insights, err := s.RepoInsights(1)
+	require.NoError(t, err)
+	assert.Equal(t, &model.RepoInsights{
+		Sample:                0,
+		SuccessRate:           nil,
+		FailedCount:           0,
+		MedianSuccessDuration: nil,
+		SampleSuccess:         0,
+		MedianQueueWait:       nil,
+		FailingSteps:          []model.StepFailures{},
+		UnstableStep:          nil,
+	}, insights)
+}
+
+func TestGaudiumRepoInsights(t *testing.T) {
+	s, closer := newTestStore(t, new(model.Pipeline), new(model.Step))
+	defer closer()
+
+	p1 := insightsPipeline(1, 1, model.StatusSuccess, 10, 100)
+	p2 := insightsPipeline(1, 2, model.StatusFailure, 20, 50)
+	p3 := insightsPipeline(1, 3, model.StatusSuccess, 30, 300)
+	p4 := insightsPipeline(1, 4, model.StatusKilled, 40, 5)
+	p5 := insightsPipeline(1, 5, model.StatusRunning, 100, -1) // started, not finished
+	p6 := insightsPipeline(1, 6, model.StatusPending, -1, -1)  // never started
+	other := insightsPipeline(2, 1, model.StatusFailure, 1, 1)
+	insertGaudiumPipelines(t, s, p1, p2, p3, p4, p5, p6, other)
+
+	insertGaudiumSteps(t, s,
+		// test: fails in 2 and errors in 4, out of 4 runs.
+		insightsStep(p1, 1, "test", model.StatusSuccess, ""),
+		insightsStep(p2, 1, "test", model.StatusFailure, model.FailureFail),
+		insightsStep(p3, 1, "test", model.StatusSuccess, ""),
+		insightsStep(p4, 1, "test", model.StatusError, ""),
+		// lint: its only failure is allowed.
+		insightsStep(p1, 2, "lint", model.StatusSuccess, ""),
+		insightsStep(p2, 2, "lint", model.StatusFailure, model.FailureIgnore),
+		// build: 1 failure out of 4 runs; deploy: 1 failure out of 1 run (skipped in the others).
+		insightsStep(p1, 3, "build", model.StatusSuccess, ""),
+		insightsStep(p2, 3, "build", model.StatusSuccess, ""),
+		insightsStep(p3, 3, "build", model.StatusSuccess, ""),
+		insightsStep(p4, 3, "build", model.StatusFailure, model.FailureFail),
+		insightsStep(p1, 4, "deploy", model.StatusSkipped, ""),
+		insightsStep(p2, 4, "deploy", model.StatusSkipped, ""),
+		insightsStep(p3, 4, "deploy", model.StatusFailure, model.FailureFail),
+		// The running pipeline and another repository do not count.
+		insightsStep(p5, 1, "test", model.StatusFailure, model.FailureFail),
+		insightsStep(other, 1, "test", model.StatusFailure, model.FailureFail),
+	)
+
+	insights, err := s.RepoInsights(1)
+	require.NoError(t, err)
+
+	t.Run("sample is the real number of pipelines under 50", func(t *testing.T) {
+		assert.EqualValues(t, 6, insights.Sample)
+	})
+
+	t.Run("running pipelines stay out of the rate", func(t *testing.T) {
+		// 2 successes out of 4 finished pipelines.
+		require.NotNil(t, insights.SuccessRate)
+		assert.InDelta(t, 0.5, *insights.SuccessRate, 1e-9)
+		assert.EqualValues(t, 2, insights.FailedCount)
+	})
+
+	t.Run("median duration of the successes", func(t *testing.T) {
+		assert.EqualValues(t, 2, insights.SampleSuccess)
+		assert.Equal(t, int64Ptr(200), insights.MedianSuccessDuration)
+	})
+
+	t.Run("pipeline without started stays out of the queue wait", func(t *testing.T) {
+		// 10, 20, 30, 40, 100
+		assert.Equal(t, int64Ptr(30), insights.MedianQueueWait)
+	})
+
+	t.Run("failing steps without allowed failures, ties by name", func(t *testing.T) {
+		assert.Equal(t, []model.StepFailures{
+			{Name: "test", Failures: 2, Runs: 4},
+			{Name: "build", Failures: 1, Runs: 4},
+			{Name: "deploy", Failures: 1, Runs: 1},
+		}, insights.FailingSteps)
+		assert.Equal(t, &model.StepFailures{Name: "test", Failures: 2, Runs: 4}, insights.UnstableStep)
+	})
+}
+
+func TestGaudiumRepoInsightsWindows(t *testing.T) {
+	s, closer := newTestStore(t, new(model.Pipeline), new(model.Step))
+	defer closer()
+
+	// 55 pipelines: the 5 oldest failed, the 50 newest succeeded.
+	pipelines := make([]*model.Pipeline, 0, 55)
+	for i := int64(1); i <= 55; i++ {
+		status := model.StatusSuccess
+		if i <= 5 {
+			status = model.StatusFailure
+		}
+		pipelines = append(pipelines, insightsPipeline(1, i, status, 1, 10))
+	}
+	insertGaudiumPipelines(t, s, pipelines...)
+
+	// Steps count over the 20 newest finished pipelines (36..55) only.
+	steps := []*model.Step{insightsStep(pipelines[34], 1, "old", model.StatusFailure, model.FailureFail)}
+	for i := 1; i <= 12; i++ {
+		steps = append(steps, insightsStep(pipelines[54], i, fmt.Sprintf("s%02d", i), model.StatusFailure, model.FailureFail))
+	}
+	insertGaudiumSteps(t, s, steps...)
+
+	insights, err := s.RepoInsights(1)
+	require.NoError(t, err)
+
+	t.Run("at most the 50 newest pipelines", func(t *testing.T) {
+		assert.EqualValues(t, 50, insights.Sample)
+		require.NotNil(t, insights.SuccessRate)
+		assert.InDelta(t, 1.0, *insights.SuccessRate, 1e-9)
+		assert.EqualValues(t, 0, insights.FailedCount)
+	})
+
+	t.Run("at most 10 failing steps from the 20 newest finished pipelines", func(t *testing.T) {
+		names := make([]string, 0, len(insights.FailingSteps))
+		for _, step := range insights.FailingSteps {
+			names = append(names, step.Name)
+		}
+		assert.Equal(t, []string{"s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10"}, names)
+	})
 }
