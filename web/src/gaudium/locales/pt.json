@@ -122,6 +122,15 @@
           "cli_and_api": "CLI e API",
           "agents": "Agentes"
         }
+      },
+      "search": {
+        "open": "Buscar repositórios e pipelines",
+        "placeholder": "Buscar repositórios e pipelines",
+        "title": "Buscar",
+        "repos": "Repositórios",
+        "pipelines": "Pipelines de {repo}",
+        "empty": "Nada encontrado para “{query}”.",
+        "hint": "↑ ↓ para mover · Enter para abrir · Esc para fechar"
       }
     }
   }
