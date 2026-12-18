@@ -1,7 +1,8 @@
 {
   "gaudium": {
     "pipeline": {
-      "classic_page": "Página de pipeline clássica"
+      "classic_page": "Página de pipeline clássica",
+      "variants": "{count} variantes"
     }
   }
 }
