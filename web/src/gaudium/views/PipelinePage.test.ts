@@ -440,6 +440,16 @@ describe('pipelinePage', () => {
       // and the test shards 1, 2, 4 and 5. Each matrix variant counts as one.
       expect(wrapper.get('[data-metric="reused"] dd').text()).toBe('10');
       expect(wrapper.getComponent(PipelineSummary).props('reused')).toHaveLength(10);
+
+      // The other metrics count only what ran in #43, as the summary of #43 alone does.
+      const alone = mount(PipelineSummary, {
+        props: { pipeline: partialRestartPipeline() },
+        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+      });
+      for (const key of ['workflows', 'steps', 'failures']) {
+        expect(wrapper.get(`[data-metric="${key}"] dd`).text()).toBe(alone.get(`[data-metric="${key}"] dd`).text());
+      }
+      expect(alone.get('[data-metric="workflows"] dd').text()).toBe('3');
     });
 
     // Mounts the same pipeline twice: once with #41 loaded, once with #41 gone.
