@@ -18,7 +18,9 @@
       "restart": {
         "options": "More restart options",
         "failed": "Restart only the failed workflows",
-        "failed_desc": "Runs again what failed and what depends on it. What passed is not run again."
+        "failed_desc": "Runs again what failed and what depends on it. What passed is not run again.",
+        "of": "Restart of #{number}",
+        "failed_of": "Restart of the failed workflows of #{number}"
       },
       "view": {
         "label": "View",

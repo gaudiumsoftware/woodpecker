@@ -18,7 +18,9 @@
       "restart": {
         "options": "Mais opções de reinício",
         "failed": "Reiniciar só os que falharam",
-        "failed_desc": "Roda de novo o que falhou e o que depende disso. O que passou não roda de novo."
+        "failed_desc": "Roda de novo o que falhou e o que depende disso. O que passou não roda de novo.",
+        "of": "Reinício de #{number}",
+        "failed_of": "Reinício dos que falharam em #{number}"
       },
       "view": {
         "label": "Visualização",

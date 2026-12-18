@@ -23,6 +23,18 @@
               statusText(pipeline.status)
             }}</span>
             <span class="g-phead__mono">{{ $t('repo.pipeline.pipeline', { pipelineId }) }}</span>
+            <router-link
+              v-if="pipeline.parent"
+              class="g-phead__link"
+              data-head="parent"
+              :to="{ name: 'repo-pipeline', params: { pipelineId: `${pipeline.parent}`, stepId: '' } }"
+            >
+              {{
+                pipeline.partial_restart
+                  ? $t('gaudium.pipeline.restart.failed_of', { number: pipeline.parent })
+                  : $t('gaudium.pipeline.restart.of', { number: pipeline.parent })
+              }}
+            </router-link>
             <span v-if="pipeline.status === 'killed' && pipeline.cancel_info" data-head="cancel">
               <router-link
                 v-if="pipeline.cancel_info.superseded_by"
@@ -82,10 +94,12 @@
             :is-loading="isCancelingPipeline"
             @click="cancelPipeline"
           />
-          <Button
-            :text="$t('repo.pipeline.actions.restart')"
-            :is-loading="isRestartingPipeline"
-            @click="restartPipeline"
+          <RestartMenu
+            :can-restart-failed="pipelineCanRestartFailed(pipeline)"
+            :is-restarting="isRestartingPipeline"
+            :is-restarting-failed="isRestartingFailedWorkflows"
+            @restart="restartPipeline"
+            @restart-failed="restartFailedWorkflows"
           />
           <Button
             v-if="pipeline.status === 'success' && repo.allow_deploy"
@@ -156,9 +170,10 @@ import useNotifications from '~/compositions/useNotifications';
 import usePipeline from '~/compositions/usePipeline';
 import { useRouteBack } from '~/compositions/useRouteBack';
 import type { Pipeline, PipelineConfig } from '~/lib/api/types';
-import { pipelineHasErrorsToShow, workflowsWithErrors } from '~/lib/pipeline';
+import { pipelineCanRestartFailed, pipelineHasErrorsToShow, workflowsWithErrors } from '~/lib/pipeline';
 import { usePipelineStore } from '~/store/pipelines';
 
+import RestartMenu from '../components/RestartMenu.vue';
 import { useStatusText } from '../composables/useStatusText';
 
 const props = defineProps<{
@@ -250,6 +265,17 @@ const { doSubmit: cancelPipeline, isLoading: isCancelingPipeline } = useAsyncAct
 
 const { doSubmit: restartPipeline, isLoading: isRestartingPipeline } = useAsyncAction(async () => {
   const newPipeline = await apiClient.restartPipeline(repo.value.id, pipelineId.value, {
+    fork: true,
+  });
+  notifications.notify({ title: t('repo.pipeline.actions.restart_success'), type: 'success' });
+  await router.push({
+    name: 'repo-pipeline',
+    params: { pipelineId: newPipeline.number },
+  });
+});
+
+const { doSubmit: restartFailedWorkflows, isLoading: isRestartingFailedWorkflows } = useAsyncAction(async () => {
+  const newPipeline = await apiClient.restartFailedWorkflows(repo.value.id, pipelineId.value, {
     fork: true,
   });
   notifications.notify({ title: t('repo.pipeline.actions.restart_success'), type: 'success' });

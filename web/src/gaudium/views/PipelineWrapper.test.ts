@@ -16,6 +16,7 @@ const loadPipeline = vi.fn<(repoId: number, number: number) => Promise<void>>();
 const getPipelineConfig = vi.fn<(repoId: number, number: number) => Promise<PipelineConfig[]>>();
 const cancelPipeline = vi.fn<(repoId: number, number: number) => Promise<void>>();
 const restartPipeline = vi.fn<(repoId: number, number: string, opts: object) => Promise<Pipeline>>();
+const restartFailedWorkflows = vi.fn<(repoId: number, number: string, opts: object) => Promise<Pipeline>>();
 const push = vi.fn();
 const notify = vi.fn();
 const updateStatus = vi.fn();
@@ -25,7 +26,7 @@ vi.mock('~/store/pipelines', () => ({
   usePipelineStore: () => ({ getPipeline: () => computed(() => current.value), loadPipeline }),
 }));
 vi.mock('~/compositions/useApiClient', () => ({
-  default: () => ({ getPipelineConfig, cancelPipeline, restartPipeline }),
+  default: () => ({ getPipelineConfig, cancelPipeline, restartPipeline, restartFailedWorkflows }),
 }));
 vi.mock('~/compositions/useNotifications', () => ({ default: () => ({ notify, notifyError: vi.fn() }) }));
 vi.mock('~/compositions/useFavicon', () => ({ useFavicon: () => ({ updateStatus }) }));
@@ -56,7 +57,9 @@ function mountWrapper(options: { push?: boolean; allowDeploy?: boolean; pipeline
 }
 
 type Wrapper = ReturnType<typeof mountWrapper>;
-const buttons = (wrapper: Wrapper) => wrapper.findAll('.g-phead__actions button').map((b) => b.text());
+// The arrow of the restart menu has only an icon, so it is named by its aria-label.
+const buttons = (wrapper: Wrapper) =>
+  wrapper.findAll('.g-phead__actions button').map((b) => b.text() || b.attributes('aria-label'));
 const button = (wrapper: Wrapper, text: string) =>
   wrapper.findAll('.g-phead__actions button').find((b) => b.text() === text)!;
 const tabs = (wrapper: Wrapper) =>
@@ -69,7 +72,16 @@ enableAutoUnmount(afterEach);
 
 beforeEach(() => {
   current.value = finishedPipeline();
-  for (const fn of [loadPipeline, getPipelineConfig, cancelPipeline, restartPipeline, push, notify, updateStatus]) {
+  for (const fn of [
+    loadPipeline,
+    getPipelineConfig,
+    cancelPipeline,
+    restartPipeline,
+    restartFailedWorkflows,
+    push,
+    notify,
+    updateStatus,
+  ]) {
     fn.mockReset();
   }
   loadPipeline.mockResolvedValue(undefined);
@@ -139,10 +151,55 @@ describe('pipelineWrapper', () => {
     expect(buttons(mountWrapper({ push: false }))).toEqual([]);
 
     current.value = failedPipeline();
-    expect(buttons(mountWrapper())).toEqual(['Restart']);
+    expect(buttons(mountWrapper())).toEqual(['Restart', 'More restart options']);
 
     current.value = blockedPipeline();
     expect(buttons(mountWrapper())).toEqual([]);
+  });
+
+  it('offers restarting only the failed workflows once a pipeline finished with failures', () => {
+    const hasMenu = () => mountWrapper().find('[aria-haspopup="menu"]').exists();
+
+    current.value = failedPipeline();
+    expect(hasMenu()).toBe(true);
+
+    current.value = { ...finishedPipeline(), status: 'killed' };
+    expect(hasMenu()).toBe(true);
+
+    current.value = finishedPipeline();
+    expect(hasMenu()).toBe(false);
+
+    current.value = runningPipeline();
+    expect(hasMenu()).toBe(false);
+  });
+
+  it('restarts only the failed workflows as a new pipeline and goes to it', async () => {
+    current.value = failedPipeline();
+    restartFailedWorkflows.mockResolvedValue({ ...failedPipeline(), number: 51, parent: 41, partial_restart: true });
+    const wrapper = mountWrapper();
+
+    await wrapper.get('[aria-haspopup="menu"]').trigger('click');
+    await wrapper.get('[role="menuitem"]').trigger('click');
+    await flushPromises();
+
+    expect(restartFailedWorkflows).toHaveBeenCalledWith(7, '41', { fork: true });
+    expect(restartPipeline).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledWith({ title: 'Pipeline restarted', type: 'success' });
+    expect(push).toHaveBeenCalledWith({ name: 'repo-pipeline', params: { pipelineId: 51 } });
+  });
+
+  it('links a restart to the pipeline it came from', () => {
+    current.value = { ...finishedPipeline(), parent: 41, partial_restart: true };
+    let link = mountWrapper().get('[data-head="parent"]').getComponent(RouterLinkStub);
+    expect(link.text()).toBe('Restart of the failed workflows of #41');
+    expect(link.props('to')).toEqual({ name: 'repo-pipeline', params: { pipelineId: '41', stepId: '' } });
+
+    current.value = { ...finishedPipeline(), parent: 41, partial_restart: false };
+    link = mountWrapper().get('[data-head="parent"]').getComponent(RouterLinkStub);
+    expect(link.text()).toBe('Restart of #41');
+
+    current.value = finishedPipeline();
+    expect(mountWrapper().find('[data-head="parent"]').exists()).toBe(false);
   });
 
   it('shows the tabs under the same conditions as the upstream page', () => {
