@@ -119,4 +119,20 @@ describe('statusBlock', () => {
   it('tells assistive technology the name, the status and the duration', () => {
     expect(mountBlock({ node: node('failure', 1000, 1005) }).attributes('aria-label')).toBe('build, failure, 00:05');
   });
+
+  it('marks a reused block as passed in the pipeline it ran in', () => {
+    const reused = mountBlock({ node: node('success', 1000, 1083, { reusedFrom: 41 }) });
+
+    expect(reused.classes()).toContain('g-block--reused');
+    expect(reused.get('.g-block__time').text()).toBe('in #41');
+    expect(reused.attributes('title')).toBe('Passed in #41, not run again');
+    expect(reused.attributes('aria-label')).toBe('build, success, Passed in #41, not run again');
+  });
+
+  it('leaves a block that ran in the pipeline unmarked', () => {
+    const ran = mountBlock({ node: node('success', 1000, 1083) });
+
+    expect(ran.classes()).not.toContain('g-block--reused');
+    expect(ran.get('.g-block__time').text()).toBe('01:23');
+  });
 });

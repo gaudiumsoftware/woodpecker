@@ -6,6 +6,8 @@
       "classic_page_desc": "Shows the original Woodpecker page, without the blocks, the timeline and the step drawer.",
       "variants": "{count} variants",
       "variants_short": "×{count}",
+      "reused": "Passed in #{number}, not run again",
+      "reused_short": "in #{number}",
       "parallel": "in parallel",
       "detached": "Services and detached steps",
       "show_all": "Show all ({count} more)",

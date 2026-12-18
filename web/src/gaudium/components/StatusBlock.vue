@@ -8,13 +8,14 @@
         'g-block--dim': highlight === 'dim',
         'g-block--selected': selected,
         'g-block--compact': compact,
+        'g-block--reused': reusedText !== undefined,
       },
     ]"
     role="button"
     tabindex="0"
     :aria-pressed="selected ? 'true' : 'false'"
     :aria-label="ariaLabel"
-    :title="reason"
+    :title="reason ?? reusedText"
     :data-node="node.id"
     @click="emit('select', node)"
     @keydown.enter.prevent="emit('select', node)"
@@ -26,7 +27,9 @@
     <span v-if="variants > 0" class="g-block__variants" :title="variantsText">{{
       $t('gaudium.pipeline.variants_short', { count: variants })
     }}</span>
-    <span class="g-block__time">{{ timeText }}</span>
+    <span class="g-block__time">{{
+      node.reusedFrom !== undefined ? $t('gaudium.pipeline.reused_short', { number: node.reusedFrom }) : timeText
+    }}</span>
     <span
       v-if="share !== undefined"
       class="g-block__bar"
@@ -109,12 +112,17 @@ const timeText = computed(() => duration.value ?? statusText(node.status));
 // The error the API sends when it stops a node (failed or canceled): shown on hover and read with the label.
 const reason = computed(() => (node.ref.error ? node.ref.error : undefined));
 
+// A partial restart takes this node over from an earlier pipeline; its time belongs to that run.
+const reusedText = computed(() =>
+  node.reusedFrom !== undefined ? t('gaudium.pipeline.reused', { number: node.reusedFrom }) : undefined,
+);
+
 const share = computed(() =>
   progress({ state: node.status, started: node.started }, history, Math.floor(now.value / 1000)),
 );
 
 const ariaLabel = computed(() =>
-  [node.label, variantsText.value, statusText(node.status), duration.value, reason.value]
+  [node.label, variantsText.value, statusText(node.status), reusedText.value ?? duration.value, reason.value]
     .filter((part) => part !== undefined)
     .join(', '),
 );
@@ -181,6 +189,11 @@ const ariaLabel = computed(() =>
 .g-block--selected {
   border-color: var(--g-accent);
   background: var(--g-accent-soft);
+}
+
+.g-block--reused {
+  border-style: dashed;
+  background: var(--g-surface-2);
 }
 
 .g-block--compact {
