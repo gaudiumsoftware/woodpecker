@@ -37,7 +37,7 @@ Mantenha o formato `| G-NNN | ... |`: é o que o script procura.
 
 | ID | O que muda | Arquivos nossos | Upstream a vigiar | Origem |
 |---|---|---|---|---|
-| — | Nenhuma customização implementada ainda | | | |
+| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*` | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/` | `web/eslint.config.js` | |
 
 ## Planejado
 

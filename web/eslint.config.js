@@ -62,7 +62,7 @@ export default antfu(
     settings: {
       // Vue I18n
       'vue-i18n': {
-        localeDir: './src/assets/locales/en.json',
+        localeDir: ['./src/assets/locales/en.json', './src/gaudium/locales/en.json'],
         // Specify the version of `vue-i18n` you are using.
         // If not specified, the message will be parsed twice.
         messageSyntaxVersion: '^9.0.0',
