@@ -36,7 +36,7 @@ const (
 	pathApprove        = "%s/api/repos/%d/pipelines/%d/approve"
 	pathDecline        = "%s/api/repos/%d/pipelines/%d/decline"
 	pathStop           = "%s/api/repos/%d/pipelines/%d/cancel"
-	pathRestartFailed  = "%s/api/repos/%d/pipelines/%d/restart-failed"
+	pathRestartFailed  = "%s/api/repos/%d/pipelines/%d/restart-failed" // Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 	pathRepoSecrets    = "%s/api/repos/%d/secrets"
 	pathRepoSecret     = "%s/api/repos/%d/secrets/%s"
 	pathRepoRegistries = "%s/api/repos/%d/registries"

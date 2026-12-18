@@ -31,6 +31,7 @@ import (
 
 // Restart a pipeline by creating a new one out of the old and start it.
 func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipeline, user *model.User, repo *model.Repo) (*model.Pipeline, error) {
+	// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 	return restart(ctx, store, lastPipeline, user, repo, false)
 }
 

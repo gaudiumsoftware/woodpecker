@@ -255,6 +255,7 @@ func TestClientPipelineStart(t *testing.T) {
 	}
 }
 
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 func TestClientPipelineRestartFailed(t *testing.T) {
 	tests := []struct {
 		name             string

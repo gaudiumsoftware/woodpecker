@@ -153,6 +153,7 @@ import RenderMarkdown from '~/components/atomic/RenderMarkdown.vue';
 import DeployPipelinePopup from '~/components/layout/popups/DeployPipelinePopup.vue';
 import Scaffold from '~/components/layout/scaffold/Scaffold.vue';
 import Tab from '~/components/layout/scaffold/Tab.vue';
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 import PipelineRestartButton from '~/components/repo/pipeline/PipelineRestartButton.vue';
 import PipelineStatusIcon from '~/components/repo/pipeline/PipelineStatusIcon.vue';
 import useApiClient from '~/compositions/useApiClient';

@@ -616,6 +616,7 @@ func GetPipelineQueue(c *gin.Context) {
 //	@Param			event			query	string	false	"override the event type"
 //	@Param			deploy_to		query	string	false	"override the target deploy value"
 func PostPipeline(c *gin.Context) {
+	// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 	restartPipeline(c, pipeline.Restart)
 }
 

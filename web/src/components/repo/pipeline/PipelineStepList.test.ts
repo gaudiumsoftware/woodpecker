@@ -6,6 +6,7 @@ import { createI18n } from 'vue-i18n';
 import Panel from '~/components/layout/Panel.vue';
 import PipelineStepList from '~/components/repo/pipeline/PipelineStepList.vue';
 import type { Pipeline, PipelineConfig, PipelineStep, PipelineWorkflow } from '~/lib/api/types';
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 import type { ReusedWorkflow } from '~/lib/pipeline';
 
 // usePipeline() calls useI18n(), which must resolve during setup.

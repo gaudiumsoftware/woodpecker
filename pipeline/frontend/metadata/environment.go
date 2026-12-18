@@ -86,6 +86,7 @@ func (m *Metadata) Environ() map[string]string {
 	if pipeline.RerunCount > 0 {
 		setNonEmptyEnvVar(params, "CI_PIPELINE_RERUNS", strconv.FormatInt(pipeline.RerunCount, 10))
 	}
+	// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 	setNonEmptyEnvVar(params, "CI_PIPELINE_REUSED_WORKFLOWS", reusedWorkflowsEnv(pipeline.ReusedWorkflows))
 
 	workflow := m.Workflow

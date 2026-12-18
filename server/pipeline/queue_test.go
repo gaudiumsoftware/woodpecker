@@ -67,6 +67,7 @@ func TestQueuePipelineConcurrency(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 			tasks, err := pipelineTasks(repo, nil, activePipeline, []*builder.Item{tt.item}, nil)
 			require.NoError(t, err)
 			require.Len(t, tasks, 1)

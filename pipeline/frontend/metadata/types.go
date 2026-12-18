@@ -61,6 +61,7 @@ type (
 		Release     Release  `json:"release"`
 		Author      string   `json:"author,omitempty"`
 		Avatar      string   `json:"avatar,omitempty"`
+		// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 
 		// ReusedWorkflows lists the workflows a partial restart did not rerun,
 		// with the number of the pipeline they ran in.

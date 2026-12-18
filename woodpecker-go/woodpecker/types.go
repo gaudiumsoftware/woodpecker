@@ -108,6 +108,7 @@ type (
 
 	// Pipeline defines a pipeline object.
 	Pipeline struct {
+		// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 		ID             int64            `json:"id"`
 		Number         int64            `json:"number"`
 		Parent         int64            `json:"parent"`

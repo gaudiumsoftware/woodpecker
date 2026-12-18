@@ -95,6 +95,8 @@ type Client interface {
 	// PipelineStart re-starts a stopped pipeline.
 	PipelineStart(repoID, num int64, opt PipelineStartOptions) (*Pipeline, error)
 
+	// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
 	// PipelineRestartFailed re-starts the failed workflows of a pipeline and
 	// the workflows depending on them.
 	PipelineRestartFailed(repoID, num int64, opt PipelineStartOptions) (*Pipeline, error)

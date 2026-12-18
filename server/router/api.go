@@ -126,6 +126,7 @@ func apiRoutes(e *gin.RouterGroup) {
 
 					// requires push permissions
 					repo.POST("/pipelines/:pipeline_number", session.MustPush, session.SetPipeline(), api.PostPipeline)
+					// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 					repo.POST("/pipelines/:pipeline_number/restart-failed", session.MustPush, session.SetPipeline(), api.PostPipelineRestartFailed)
 					repo.POST("/pipelines/:pipeline_number/cancel", session.MustPush, session.SetPipeline(), api.CancelPipeline)
 					repo.POST("/pipelines/:pipeline_number/approve", session.MustPush, session.SetPipeline(), api.PostApproval)

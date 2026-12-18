@@ -101,6 +101,7 @@ func TestEnviron(t *testing.T) {
 	assert.Equal(t, "false", envs["CI_COMMIT_PULL_REQUEST_DRAFT"])
 }
 
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 func TestEnvironReusedWorkflows(t *testing.T) {
 	m := &Metadata{}
 	_, ok := m.Environ()["CI_PIPELINE_REUSED_WORKFLOWS"]

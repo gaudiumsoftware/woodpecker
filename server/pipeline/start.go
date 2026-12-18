@@ -27,6 +27,8 @@ import (
 	"go.woodpecker-ci.org/woodpecker/v3/server/store"
 )
 
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
 // start a pipeline, make sure it was stored persistent in the store before.
 // The depStatus argument is only set for a partial restart, see pipelineTasks.
 func start(ctx context.Context, forge forge.Forge, store store.Store, activePipeline *model.Pipeline, user *model.User, repo *model.Repo, pipelineItems []*builder.Item, depStatus map[string]map[string]model.StatusValue) (*model.Pipeline, error) {

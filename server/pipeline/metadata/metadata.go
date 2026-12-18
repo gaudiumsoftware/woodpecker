@@ -162,6 +162,8 @@ func metadataPipelineFromModelPipeline(pipeline *model.Pipeline, includeParent b
 		metadata.Release.IsPrerelease = pipeline.Release.IsPrerelease
 	}
 
+	// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
 	// Like Parent, this is only set for the current pipeline, not for the
 	// previous one.
 	if includeParent {

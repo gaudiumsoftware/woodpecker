@@ -157,6 +157,7 @@ func TestCreatePipelineItemsKeepsPipelineOnSaveError(t *testing.T) {
 	mockManager.On("RegistryServiceFromRepo", mock.Anything).Return(registryService, nil)
 	mockManager.On("EnvironmentService").Return(nil, nil)
 
+	// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 	got, items, parseErr, err := createPipelineItems(t.Context(), forge, store, pipeline, &model.User{ID: 1}, repo, yamls, false, nil)
 	assert.ErrorContains(t, err, "database is locked")
 	assert.False(t, pipeline_errors.HasBlockingErrors(parseErr))

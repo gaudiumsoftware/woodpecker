@@ -16,7 +16,7 @@ Antes de mudar qualquer coisa, leia [.gaudium/README.md](.gaudium/README.md): as
 - Toda customização entra no registro de [.gaudium/README.md](.gaudium/README.md) no mesmo commit que a introduz, com os arquivos do upstream que precisam ser vigiados. Sem isso o `.gaudium/sync-report.sh` não consegue avisar quando o upstream mexer naquilo.
 - Prefira arquivos novos a editar arquivos do upstream. Quando precisar editar, faça a menor mudança possível e não reformate o resto do arquivo.
 - Textos da interface feitos pela Gaudium ficam fora de `web/src/assets/locales/*.json`, que o Weblate do upstream altera quase todo dia.
-- Para trazer um PR aberto do upstream, use `git cherry-pick -x` em vez de reescrever, e registre a origem como `upstream #NNNN`. Quando o PR entrar no upstream, a nossa cópia sai.
+- Para trazer um PR aberto do upstream, use `git cherry-pick -x` em vez de reescrever (se a branch do PR já tem merge do upstream no meio, `git merge --no-ff` da branch do PR), e registre a origem como `upstream #NNNN`. Quando o PR entrar no upstream, a nossa cópia sai.
 - Correção que serve para qualquer instalação (não só para a Gaudium) merece um PR no upstream também: é uma customização a menos para manter.
 - O Woodpecker é Apache 2.0. Não altere o `LICENSE` nem remova avisos de copyright (os arquivos `.go` têm cabeçalho). Todo arquivo do upstream que a gente altera leva, junto da mudança, o comentário `Modified by Gaudium (G-NNN): <o que mudou>. See .gaudium/README.md.` A seção 4(b) da licença exige essa marca.
 - Mensagens de commit no formato Conventional Commits (`feat(ui): ...`, `fix(server): ...`). O upstream não usa esse formato, então dá para separar os nossos commits no `git log`.

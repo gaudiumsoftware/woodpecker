@@ -170,6 +170,7 @@ import { requiredInject } from '~/compositions/useInjectProvide';
 import usePipeline from '~/compositions/usePipeline';
 import { StepType } from '~/lib/api/types';
 import type { Pipeline, PipelineStep, PipelineWorkflow } from '~/lib/api/types';
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 import type { ReusedWorkflow } from '~/lib/pipeline';
 import { httpUrl } from '~/lib/utils';
 

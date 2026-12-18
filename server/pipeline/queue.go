@@ -25,6 +25,8 @@ import (
 	"go.woodpecker-ci.org/woodpecker/v3/server/model"
 )
 
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
 // pipelineTasks builds the queue tasks for a pipeline's workflow items.
 // Enqueuing happens via the scheduler (see scheduler.StartPipeline).
 //

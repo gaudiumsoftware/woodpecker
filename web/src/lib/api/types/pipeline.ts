@@ -23,6 +23,8 @@ export interface Pipeline {
 
   parent: number;
 
+  // Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
   // Set if the pipeline only reruns the failed workflows of its parent.
   partial_restart?: boolean;
 

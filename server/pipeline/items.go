@@ -180,6 +180,8 @@ func handleParseErrors(pipeline *model.Pipeline, parseErr error) (blocking bool)
 	return false
 }
 
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
 // The createPipelineItems parses the pipeline config and persists the resulting
 // workflows. It is the shared core of Create, Approve, and Restart.
 //

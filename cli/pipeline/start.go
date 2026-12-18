@@ -40,6 +40,7 @@ var pipelineStartCmd = &cli.Command{
 				TrimSpace: true,
 			},
 		},
+		// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 		&cli.BoolFlag{
 			Name:  "failed",
 			Usage: "only restart the failed workflows and the workflows depending on them",

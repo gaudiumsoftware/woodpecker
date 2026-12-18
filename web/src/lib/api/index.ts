@@ -171,6 +171,7 @@ export default class WoodpeckerClient extends ApiClient {
     return this._post(`/api/repos/${repoId}/pipelines/${pipeline}?${query}`) as Promise<Pipeline>;
   }
 
+  // Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
   async restartFailedWorkflows(repoId: number, pipeline: string, opts?: { fork?: boolean }): Promise<Pipeline> {
     const query = encodeQueryString(opts);
     return this._post(`/api/repos/${repoId}/pipelines/${pipeline}/restart-failed?${query}`) as Promise<Pipeline>;

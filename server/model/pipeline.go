@@ -22,6 +22,8 @@ import (
 	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
 )
 
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
+
 type Pipeline struct {
 	ID                   int64                   `json:"id"                          xorm:"pk autoincr 'id'"`
 	RepoID               int64                   `json:"-"                           xorm:"UNIQUE(s) INDEX 'repo_id'"`

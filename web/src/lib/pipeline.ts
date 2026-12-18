@@ -1,3 +1,4 @@
+// Modified by Gaudium (G-005): port of upstream #7354 (restart only the failed workflows). See .gaudium/README.md.
 import type { Pipeline, PipelineStatus, PipelineWorkflow } from '~/lib/api/types';
 
 export function workflowsWithErrors(pipeline?: Pipeline): PipelineWorkflow[] {
