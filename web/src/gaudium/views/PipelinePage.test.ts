@@ -68,11 +68,16 @@ const lastStepId = () => replace.mock.lastCall?.[0].params.stepId;
 const closeFromDrawer = (wrapper: Wrapper) =>
   (wrapper.getComponent(StepDrawer).vm as unknown as { $emit: (event: 'close') => void }).$emit('close');
 
-function setNarrow(matches: boolean) {
+// A viewport of the given width, answering `max-width` and `min-width` queries.
+function setWidth(width: number) {
+  const fits = (query: string) =>
+    [...query.matchAll(/\((max|min)-width:\s*(\d+)px\)/g)].every(([, side, px]) =>
+      side === 'max' ? width <= Number(px) : width >= Number(px),
+    );
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: (query: string) => ({
-      matches,
+      matches: fits(query),
       media: query,
       addEventListener: () => undefined,
       removeEventListener: () => undefined,
@@ -86,7 +91,7 @@ beforeEach(() => {
   replace.mockClear();
   stats.value = undefined;
   prefs.pipelineView.value = 'graph';
-  setNarrow(false);
+  setWidth(1280);
 });
 
 describe('pipelinePage', () => {
@@ -142,8 +147,14 @@ describe('pipelinePage', () => {
     expect(mountPage(finishedPipeline()).find('.g-timeline').exists()).toBe(true);
   });
 
-  it('opens in the list on a narrow screen without saving it', async () => {
-    setNarrow(true);
+  it('opens in the saved view at 720px and wider', () => {
+    setWidth(720);
+
+    expect(mountPage().find('.g-list').exists()).toBe(false);
+  });
+
+  it('opens in the list below 720px without saving it', async () => {
+    setWidth(719);
     const wrapper = mountPage();
 
     expect(wrapper.find('.g-list').exists()).toBe(true);

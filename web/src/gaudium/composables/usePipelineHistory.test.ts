@@ -84,12 +84,21 @@ describe('usePipelineHistory', () => {
   });
 
   it('keeps the 20 newest finished pipelines older than the current one', async () => {
-    const finished = Array.from({ length: 30 }, (_, i) => summary(70 - i, i % 2 === 0 ? 'success' : 'failure'));
-    serve([summary(80), summary(75, 'running'), summary(74, 'pending'), summary(71, 'killed'), ...finished]);
+    const finished = Array.from({ length: 30 }, (_, i) => summary(68 - i, i % 2 === 0 ? 'success' : 'failure'));
+    // 70 and 69 are older than the current pipeline but have not finished yet.
+    serve([
+      summary(80),
+      summary(75, 'running'),
+      summary(74, 'pending'),
+      summary(71, 'killed'),
+      summary(70, 'running'),
+      summary(69, 'pending'),
+      ...finished,
+    ]);
     const { history } = mountHistory(buildPipeline({ number: 72 }, []));
 
     await vi.waitFor(() => expect(history.stats.value).toBeDefined());
-    expect(fetchedNumbers().sort((a, b) => b - a)).toEqual([71, ...Array.from({ length: 19 }, (_, i) => 70 - i)]);
+    expect(fetchedNumbers().sort((a, b) => b - a)).toEqual([71, ...Array.from({ length: 19 }, (_, i) => 68 - i)]);
     expect(history.stats.value?.get('build/test')?.runs).toBe(20);
   });
 
