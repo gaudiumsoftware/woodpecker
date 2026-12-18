@@ -369,6 +369,13 @@
         },
         "repair_title": "Repair all repositories?",
         "repair_message": "Recreates the webhooks and permissions of every active repository. It can take a few minutes and makes several calls to the forge API."
+      },
+      "users": {
+        "edit_title": "Edit {login}",
+        "delete_title": "Delete {login}?",
+        "columns": {
+          "user": "User"
+        }
       }
     }
   }
