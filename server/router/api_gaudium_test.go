@@ -15,10 +15,20 @@
 package router
 
 import (
+	"errors"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+
+	"go.woodpecker-ci.org/woodpecker/v3/server"
+	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
+	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
+	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
 )
 
 // The web UI and the CLI post to this path to restart only the failed workflows
@@ -36,4 +46,52 @@ func TestRestartFailedRoute(t *testing.T) {
 	assert.Equal(t,
 		"go.woodpecker-ci.org/woodpecker/v3/server/api.PostPipelineRestartFailed",
 		handlers["POST /api/repos/:repo_id/pipelines/:pipeline_number/restart-failed"])
+}
+
+// Restarting only the failed workflows asks for the same push permission as a full
+// restart, also on a public repo that anyone can read.
+func TestRestartFailedNeedsPushPermission(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	repo := &model.Repo{ID: 1, FullName: "acme/app", ForgeID: 1, Visibility: model.VisibilityPublic}
+	reader := &model.User{ID: 2, Login: "alice", ForgeID: 1}
+
+	_store := store_mocks.NewMockStore(t)
+	_store.On("GetRepo", repo.ID).Return(repo, nil)
+	_store.On("PermFind", reader, repo).Return(&model.Perm{Pull: true, Synced: time.Now().Unix()}, nil).Maybe()
+	// Reached only past the permission check.
+	_store.On("GetPipelineNumber", repo, int64(5)).Return(nil, errors.New("past the permission check")).Maybe()
+
+	manager := manager_mocks.NewMockManager(t)
+	manager.On("ForgeFromRepo", repo).Return(forge_mocks.NewMockForge(t), nil)
+	previous := server.Config.Services.Manager
+	server.Config.Services.Manager = manager
+	t.Cleanup(func() { server.Config.Services.Manager = previous })
+
+	for _, tc := range []struct {
+		name   string
+		user   *model.User
+		status int
+	}{
+		{name: "guest", user: nil, status: http.StatusUnauthorized},
+		{name: "user without push", user: reader, status: http.StatusNotFound},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := gin.New()
+			e.Use(func(c *gin.Context) {
+				c.Set("store", _store)
+				if tc.user != nil {
+					c.Set("user", tc.user)
+				}
+				c.Next()
+			})
+			apiRoutes(e.Group(""))
+
+			for _, path := range []string{"/api/repos/1/pipelines/5", "/api/repos/1/pipelines/5/restart-failed"} {
+				rec := httptest.NewRecorder()
+				e.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, nil))
+				assert.Equal(t, tc.status, rec.Code, path)
+			}
+		})
+	}
 }
