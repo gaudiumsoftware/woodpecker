@@ -59,6 +59,9 @@ export interface CriticalSegment {
   start: number;
   end: number;
   ratio?: number;
+  // Only on step segments: the workflow name and the step pid, to link to the drawer.
+  workflow?: string;
+  pid?: number;
 }
 
 export interface CriticalPath {
