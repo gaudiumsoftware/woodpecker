@@ -81,6 +81,12 @@
         "note": "Workflows with a path condition (when: path) use this list to decide whether they run.",
         "empty": "No changed files",
         "empty_desc": "The forge sent no list of changed files for this pipeline. Cron and manual pipelines never have one."
+      },
+      "errors": {
+        "error": "Error",
+        "warning": "Warning",
+        "open_config": "Open in config",
+        "empty": "No errors or warnings"
       }
     },
     "ui": {

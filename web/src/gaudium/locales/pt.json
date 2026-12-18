@@ -81,6 +81,12 @@
         "note": "Os workflows com condição de caminho (when: path) usam esta lista para decidir se rodam.",
         "empty": "Nenhum arquivo alterado",
         "empty_desc": "A forja não mandou a lista de arquivos alterados deste pipeline. Pipelines de cron e manuais nunca têm essa lista."
+      },
+      "errors": {
+        "error": "Erro",
+        "warning": "Aviso",
+        "open_config": "Abrir na configuração",
+        "empty": "Nenhum erro ou aviso"
       }
     },
     "ui": {
