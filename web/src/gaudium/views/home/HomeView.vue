@@ -103,6 +103,7 @@ import { useRepoStore } from '~/store/repos';
 
 import { useRepoStatuses } from '../../composables/useGaudiumData';
 import { useStatusText } from '../../composables/useStatusText';
+import { formatDuration } from '../../lib/duration';
 import PageHeader from '../../layout/PageHeader.vue';
 import GButton from '../../ui/GButton.vue';
 import GCard from '../../ui/GCard.vue';
@@ -196,14 +197,6 @@ const columns = computed<TableColumn[]>(() => [
   { key: 'age', label: t('gaudium.home.columns.age'), align: 'right' },
 ]);
 
-function formatDuration(seconds: number | null | undefined): string {
-  if (seconds === null || seconds === undefined) return t('gaudium.ui.none');
-  const two = (value: number) => value.toString().padStart(2, '0');
-  if (seconds < 60) return `${seconds}s`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${two(seconds % 60)}s`;
-  return `${Math.floor(seconds / 3600)}h ${two(Math.floor(seconds / 60) % 60)}m`;
-}
-
 const rows = computed(() =>
   sortReposByLastActivity([...(searchedRepos.value ?? [])])
     .filter((repo) => FILTERS[filter.value](lastPipeline(repo)?.status))
@@ -217,7 +210,7 @@ const rows = computed(() =>
         repo,
         last,
         strip,
-        median: formatDuration(recent?.median_success_duration),
+        median: formatDuration(recent?.median_success_duration) ?? t('gaudium.ui.none'),
         age: last?.created ? timeAgo(last.created * 1000) : t('gaudium.ui.none'),
       };
     }),

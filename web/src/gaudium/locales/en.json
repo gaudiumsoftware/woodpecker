@@ -222,6 +222,24 @@
       "forge": "Forge",
       "tabs": {
         "pipelines": "Pipelines"
+      },
+      "insights": {
+        "label": "Repository health",
+        "success": "Success · last {count}",
+        "failed": "{count} pipelines without success",
+        "median": "Median duration (success)",
+        "median_of": "of {count} successful pipelines",
+        "unstable": "Most unstable step",
+        "unstable_support": "failed {failures} of the last {runs}",
+        "no_failures": "no step failed",
+        "queue": "Queue wait · median",
+        "queue_support": "from creation to start",
+        "failing": {
+          "title": "Steps that fail the most",
+          "description": "last 20 finished pipelines",
+          "ratio": "Failed {failures} of {runs} runs",
+          "empty": "No step failed in the last 20 pipelines."
+        }
       }
     }
   }
