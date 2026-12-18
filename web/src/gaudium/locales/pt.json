@@ -24,6 +24,13 @@
         "queue": "Fila",
         "wait": "Espera por agente",
         "slow": "×{ratio} da mediana"
+      },
+      "diagnosis": {
+        "title": "Por que falhou",
+        "count": "falhou em {failures} das últimas {runs} execuções",
+        "unstable": "Instável",
+        "regression": "Regressão provável",
+        "no_history": "Sem histórico"
       }
     }
   }

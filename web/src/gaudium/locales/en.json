@@ -24,6 +24,13 @@
         "queue": "Queue",
         "wait": "Waiting for an agent",
         "slow": "×{ratio} the median"
+      },
+      "diagnosis": {
+        "title": "Why it failed",
+        "count": "failed in {failures} of the last {runs} runs",
+        "unstable": "Unstable",
+        "regression": "Probable regression",
+        "no_history": "No history"
       }
     }
   }
