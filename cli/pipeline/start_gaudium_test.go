@@ -15,7 +15,6 @@
 package pipeline
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -56,14 +55,14 @@ func runPipelineStart(t *testing.T, args ...string) (requests []string, output s
 	read, write, err := os.Pipe()
 	require.NoError(t, err)
 	os.Stdout = write
-	runErr := root.Run(context.Background(), append([]string{"woodpecker-cli", "--server", srv.URL, "--token", "x"}, args...))
+	runErr := root.Run(t.Context(), append([]string{"woodpecker-cli", "--server", srv.URL, "--token", "x"}, args...))
 	os.Stdout = stdout
 	require.NoError(t, write.Close())
-	printed, err := io.ReadAll(read)
+	captured, err := io.ReadAll(read)
 	require.NoError(t, err)
 	require.NoError(t, runErr)
 
-	return requests, string(printed)
+	return requests, string(captured)
 }
 
 // Spec RF-05 AC1: `pipeline start --failed` asks the server to restart only the
