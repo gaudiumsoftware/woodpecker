@@ -131,6 +131,11 @@
         "pipelines": "Pipelines de {repo}",
         "empty": "Nada encontrado para “{query}”.",
         "hint": "↑ ↓ para mover · Enter para abrir · Esc para fechar"
+      },
+      "feed": {
+        "title": "Feed de pipelines",
+        "running": "rodando",
+        "running_first": "rodando primeiro"
       }
     }
   }
