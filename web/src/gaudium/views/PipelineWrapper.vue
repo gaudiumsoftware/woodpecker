@@ -1,155 +1,142 @@
 <template>
-  <Scaffold v-if="pipeline && repo" :go-back="goBack" fluid-content full-width-header>
-    <template #title>
-      <span>
-        <router-link :to="{ name: 'org', params: { orgId: repo.org_id } }" class="hover:underline">{{
-          repo.owner
-          /* eslint-disable-next-line @intlify/vue-i18n/no-raw-text */
-        }}</router-link>
-        /
-        <router-link :to="{ name: 'repo' }" class="hover:underline">{{ repo.name }}</router-link>
+  <div v-if="pipeline && repo" class="g-pwrap">
+    <section class="g-phead">
+      <span class="g-phead__badge" :class="`g-phead__badge--${tone}`">
+        <PipelineStatusIcon :status="pipeline.status" />
       </span>
-    </template>
 
-    <div class="g-pwrap">
-      <section class="g-phead">
-        <span class="g-phead__badge" :class="`g-phead__badge--${tone}`">
-          <PipelineStatusIcon :status="pipeline.status" />
-        </span>
-
-        <div class="g-phead__main">
-          <div class="g-phead__meta">
-            <span class="g-phead__status" :class="`g-phead__status--${tone}`" data-head="status">{{
-              statusText(pipeline.status)
-            }}</span>
-            <span class="g-phead__mono">{{ $t('repo.pipeline.pipeline', { pipelineId }) }}</span>
+      <div class="g-phead__main">
+        <div class="g-phead__meta">
+          <span class="g-phead__status" :class="`g-phead__status--${tone}`" data-head="status">{{
+            statusText(pipeline.status)
+          }}</span>
+          <span class="g-phead__mono">{{ $t('repo.pipeline.pipeline', { pipelineId }) }}</span>
+          <router-link
+            v-if="pipeline.parent"
+            class="g-phead__link"
+            data-head="parent"
+            :to="{ name: 'repo-pipeline', params: { pipelineId: `${pipeline.parent}`, stepId: '' } }"
+          >
+            {{
+              pipeline.partial_restart
+                ? $t('gaudium.pipeline.restart.failed_of', { number: pipeline.parent })
+                : $t('gaudium.pipeline.restart.of', { number: pipeline.parent })
+            }}
+          </router-link>
+          <span v-if="pipeline.status === 'killed' && pipeline.cancel_info" data-head="cancel">
             <router-link
-              v-if="pipeline.parent"
+              v-if="pipeline.cancel_info.superseded_by"
               class="g-phead__link"
-              data-head="parent"
-              :to="{ name: 'repo-pipeline', params: { pipelineId: `${pipeline.parent}`, stepId: '' } }"
+              :to="{
+                name: 'repo-pipeline',
+                params: { pipelineId: `${pipeline.cancel_info.superseded_by}`, stepId: '' },
+              }"
             >
-              {{
-                pipeline.partial_restart
-                  ? $t('gaudium.pipeline.restart.failed_of', { number: pipeline.parent })
-                  : $t('gaudium.pipeline.restart.of', { number: pipeline.parent })
-              }}
+              {{ $t('repo.pipeline.cancel_info.superseded_by', { pipelineId: pipeline.cancel_info.superseded_by }) }}
             </router-link>
-            <span v-if="pipeline.status === 'killed' && pipeline.cancel_info" data-head="cancel">
-              <router-link
-                v-if="pipeline.cancel_info.superseded_by"
-                class="g-phead__link"
-                :to="{
-                  name: 'repo-pipeline',
-                  params: { pipelineId: `${pipeline.cancel_info.superseded_by}`, stepId: '' },
-                }"
-              >
-                {{ $t('repo.pipeline.cancel_info.superseded_by', { pipelineId: pipeline.cancel_info.superseded_by }) }}
-              </router-link>
-              <template v-else-if="pipeline.cancel_info.canceled_by_user">
-                {{ $t('repo.pipeline.cancel_info.canceled_by_user', { user: pipeline.cancel_info.canceled_by_user }) }}
-              </template>
-              <template v-else-if="pipeline.cancel_info.canceled_by_step">
-                {{ $t('repo.pipeline.cancel_info.canceled_by_step', { step: pipeline.cancel_info.canceled_by_step }) }}
-              </template>
-            </span>
-          </div>
-
-          <h2 class="g-phead__title" data-head="title">
-            <RenderMarkdown :title="message" :content="shortMessage" inline />
-          </h2>
-
-          <div class="g-phead__meta">
-            <span class="g-phead__author">
-              <img v-if="pipeline.author_avatar" class="g-phead__avatar" :src="pipeline.author_avatar" alt="" />
-              {{ pipeline.author }}
-            </span>
-            <span v-if="eventText" class="g-phead__chip">{{ eventText }}</span>
-            <span v-if="prettyRef" class="g-phead__chip g-phead__mono" data-head="ref">{{ prettyRef }}</span>
-            <a
-              v-if="pipeline.forge_url"
-              class="g-phead__link g-phead__mono"
-              :href="pipeline.forge_url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ shortCommit }}
-            </a>
-            <span v-else class="g-phead__mono">{{ shortCommit }}</span>
-            <span :title="$t('repo.pipeline.created', { created })">{{ since }}</span>
-            <span
-              :title="
-                durationElapsed > 0 ? $t('repo.pipeline.duration', { duration: durationAsNumber(durationElapsed) }) : ''
-              "
-            >
-              {{ duration }}
-            </span>
-          </div>
+            <template v-else-if="pipeline.cancel_info.canceled_by_user">
+              {{ $t('repo.pipeline.cancel_info.canceled_by_user', { user: pipeline.cancel_info.canceled_by_user }) }}
+            </template>
+            <template v-else-if="pipeline.cancel_info.canceled_by_step">
+              {{ $t('repo.pipeline.cancel_info.canceled_by_step', { step: pipeline.cancel_info.canceled_by_step }) }}
+            </template>
+          </span>
         </div>
 
-        <div v-if="repoPermissions.push && pipeline.status !== 'blocked'" class="g-phead__actions">
-          <Button
-            v-if="pipeline.status === 'pending' || pipeline.status === 'running'"
-            :text="$t('repo.pipeline.actions.cancel')"
-            :is-loading="isCancelingPipeline"
-            @click="cancelPipeline"
-          />
-          <RestartMenu
-            :can-restart-failed="pipelineCanRestartFailed(pipeline)"
-            :is-restarting="isRestartingPipeline"
-            :is-restarting-failed="isRestartingFailedWorkflows"
-            @restart="restartPipeline"
-            @restart-failed="restartFailedWorkflows"
-          />
-          <Button
-            v-if="pipeline.status === 'success' && repo.allow_deploy"
-            color="green"
-            :text="$t('repo.pipeline.actions.deploy')"
-            @click="showDeployPipelinePopup = true"
-          />
-          <DeployPipelinePopup
-            :pipeline-number="pipelineId"
-            :open="showDeployPipelinePopup"
-            @close="showDeployPipelinePopup = false"
-          />
+        <h1 class="g-phead__title" data-head="title">
+          <RenderMarkdown :title="message" :content="shortMessage" inline />
+        </h1>
+
+        <div class="g-phead__meta">
+          <span class="g-phead__author">
+            <img v-if="pipeline.author_avatar" class="g-phead__avatar" :src="pipeline.author_avatar" alt="" />
+            {{ pipeline.author }}
+          </span>
+          <span v-if="eventText" class="g-phead__chip">{{ eventText }}</span>
+          <span v-if="prettyRef" class="g-phead__chip g-phead__mono" data-head="ref">{{ prettyRef }}</span>
+          <a
+            v-if="pipeline.forge_url"
+            class="g-phead__link g-phead__mono"
+            :href="pipeline.forge_url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ shortCommit }}
+          </a>
+          <span v-else class="g-phead__mono">{{ shortCommit }}</span>
+          <span :title="$t('repo.pipeline.created', { created })">{{ since }}</span>
+          <span
+            :title="
+              durationElapsed > 0 ? $t('repo.pipeline.duration', { duration: durationAsNumber(durationElapsed) }) : ''
+            "
+          >
+            {{ duration }}
+          </span>
         </div>
-      </section>
+      </div>
 
-      <nav class="g-ptabs" :aria-label="$t('gaudium.pipeline.tabs')">
-        <router-link :to="{ name: 'repo-pipeline' }" class="g-ptabs__link">
-          {{ $t('gaudium.pipeline.tab_workflows') }}
-        </router-link>
-        <router-link v-if="errorsTabCount > 0" :to="{ name: 'repo-pipeline-errors' }" class="g-ptabs__link">
-          {{ pipelineHasErrorsToShow(pipeline) ? $t('repo.pipeline.errors') : $t('repo.pipeline.warnings') }}
-          <em class="g-ptabs__count" :class="{ 'g-ptabs__count--bad': pipelineHasErrorsToShow(pipeline) }">{{
-            errorsTabCount
-          }}</em>
-        </router-link>
-        <router-link :to="{ name: 'repo-pipeline-config' }" class="g-ptabs__link">
-          {{ $t('repo.pipeline.config') }}
-          <em v-if="pipelineConfigs?.length" class="g-ptabs__count">{{ pipelineConfigs.length }}</em>
-        </router-link>
-        <router-link
-          v-if="pipeline.changed_files && pipeline.changed_files.length > 0"
-          :to="{ name: 'repo-pipeline-changed-files' }"
-          class="g-ptabs__link"
-        >
-          {{ $t('repo.pipeline.files') }}
-          <em class="g-ptabs__count">{{ pipeline.changed_files.length }}</em>
-        </router-link>
-        <router-link v-if="repoPermissions.push" :to="{ name: 'repo-pipeline-debug' }" class="g-ptabs__link">
-          {{ $t('repo.pipeline.debug.title') }}
-        </router-link>
-      </nav>
+      <div v-if="repoPermissions.push && pipeline.status !== 'blocked'" class="g-phead__actions">
+        <Button
+          v-if="pipeline.status === 'pending' || pipeline.status === 'running'"
+          :text="$t('repo.pipeline.actions.cancel')"
+          :is-loading="isCancelingPipeline"
+          @click="cancelPipeline"
+        />
+        <RestartMenu
+          :can-restart-failed="pipelineCanRestartFailed(pipeline)"
+          :is-restarting="isRestartingPipeline"
+          :is-restarting-failed="isRestartingFailedWorkflows"
+          @restart="restartPipeline"
+          @restart-failed="restartFailedWorkflows"
+        />
+        <Button
+          v-if="pipeline.status === 'success' && repo.allow_deploy"
+          color="green"
+          :text="$t('repo.pipeline.actions.deploy')"
+          data-head="deploy"
+          @click="showDeployDialog = true"
+        />
+      </div>
+    </section>
 
-      <router-view />
-    </div>
-  </Scaffold>
+    <nav class="g-ptabs" :aria-label="$t('gaudium.pipeline.tabs')">
+      <router-link :to="{ name: 'repo-pipeline' }" class="g-ptabs__link">
+        {{ $t('gaudium.pipeline.tab_workflows') }}
+      </router-link>
+      <router-link v-if="errorsTabCount > 0" :to="{ name: 'repo-pipeline-errors' }" class="g-ptabs__link">
+        {{ pipelineHasErrorsToShow(pipeline) ? $t('repo.pipeline.errors') : $t('repo.pipeline.warnings') }}
+        <em class="g-ptabs__count" :class="{ 'g-ptabs__count--bad': pipelineHasErrorsToShow(pipeline) }">{{
+          errorsTabCount
+        }}</em>
+      </router-link>
+      <router-link :to="{ name: 'repo-pipeline-config' }" class="g-ptabs__link">
+        {{ $t('repo.pipeline.config') }}
+        <em v-if="pipelineConfigs?.length" class="g-ptabs__count">{{ pipelineConfigs.length }}</em>
+      </router-link>
+      <router-link
+        v-if="pipeline.changed_files && pipeline.changed_files.length > 0"
+        :to="{ name: 'repo-pipeline-changed-files' }"
+        class="g-ptabs__link"
+      >
+        {{ $t('repo.pipeline.files') }}
+        <em class="g-ptabs__count">{{ pipeline.changed_files.length }}</em>
+      </router-link>
+      <router-link v-if="repoPermissions.push" :to="{ name: 'repo-pipeline-debug' }" class="g-ptabs__link">
+        {{ $t('repo.pipeline.debug.title') }}
+      </router-link>
+    </nav>
+
+    <router-view />
+
+    <DeployDialog v-model:open="showDeployDialog" :pipeline-number="pipelineId" :commit="pipeline.commit" />
+  </div>
 </template>
 
 <script lang="ts" setup>
 // Modelled on views/repo/pipeline/PipelineWrapper.vue: same props, provides, loading and actions,
-// so the upstream tabs (config, changed files, errors, debug) work inside it unchanged.
+// so the tabs (config, changed files, errors, debug) read what they read upstream. It sits in the
+// app shell: the breadcrumbs carry the repository and the pipeline, so there is no Scaffold title
+// or back button here.
 import { computed, onMounted, ref, toRef, watch } from 'vue';
 import type { Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -157,8 +144,6 @@ import { useRouter } from 'vue-router';
 
 import Button from '~/components/atomic/Button.vue';
 import RenderMarkdown from '~/components/atomic/RenderMarkdown.vue';
-import DeployPipelinePopup from '~/components/layout/popups/DeployPipelinePopup.vue';
-import Scaffold from '~/components/layout/scaffold/Scaffold.vue';
 import PipelineStatusIcon from '~/components/repo/pipeline/PipelineStatusIcon.vue';
 import { pipelineStatusColors } from '~/components/repo/pipeline/pipeline-status';
 import useApiClient from '~/compositions/useApiClient';
@@ -168,11 +153,11 @@ import { useFavicon } from '~/compositions/useFavicon';
 import { provide, requiredInject } from '~/compositions/useInjectProvide';
 import useNotifications from '~/compositions/useNotifications';
 import usePipeline from '~/compositions/usePipeline';
-import { useRouteBack } from '~/compositions/useRouteBack';
 import type { Pipeline, PipelineConfig } from '~/lib/api/types';
 import { pipelineCanRestartFailed, pipelineHasErrorsToShow, workflowsWithErrors } from '~/lib/pipeline';
 import { usePipelineStore } from '~/store/pipelines';
 
+import DeployDialog from '../components/pipeline/DeployDialog.vue';
 import RestartMenu from '../components/RestartMenu.vue';
 import { useStatusText } from '../composables/useStatusText';
 
@@ -242,7 +227,7 @@ const eventText = computed(() => {
   }
 });
 
-const showDeployPipelinePopup = ref(false);
+const showDeployDialog = ref(false);
 
 async function loadPipeline(): Promise<void> {
   await pipelineStore.loadPipeline(repo.value.id, Number.parseInt(pipelineId.value, 10));
@@ -287,8 +272,6 @@ const { doSubmit: restartFailedWorkflows, isLoading: isRestartingFailedWorkflows
 
 onMounted(loadPipeline);
 watch([repositoryId, pipelineId], loadPipeline);
-
-const goBack = useRouteBack({ name: 'repo' });
 </script>
 
 <style scoped>

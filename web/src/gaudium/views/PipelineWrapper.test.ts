@@ -7,6 +7,7 @@ import upstreamEn from '~/assets/locales/en.json';
 import { requiredInject } from '~/compositions/useInjectProvide';
 import type { Pipeline, PipelineConfig, Repo, RepoPermissions } from '~/lib/api/types';
 
+import DeployDialog from '../components/pipeline/DeployDialog.vue';
 import { blockedPipeline, failedPipeline, finishedPipeline, runningPipeline } from '../lib/fixtures';
 import gaudiumEn from '../locales/en.json';
 import PipelineWrapper from './PipelineWrapper.vue';
@@ -243,5 +244,31 @@ describe('pipelineWrapper', () => {
 
     current.value = killed('', 'lint');
     expect(mountWrapper().get('[data-head="cancel"]').text()).toBe('Canceled due to lint');
+  });
+
+  it('opens the deploy dialog for this pipeline from the Deploy button', async () => {
+    const wrapper = mountWrapper();
+    const dialog = wrapper.getComponent(DeployDialog);
+    expect(dialog.props('open')).toBe(false);
+
+    await button(wrapper, 'Deploy').trigger('click');
+
+    expect(dialog.props('open')).toBe(true);
+    expect(dialog.props('pipelineNumber')).toBe('42');
+    expect(document.querySelector('[role="dialog"] h2')?.textContent).toBe(
+      'Trigger a deployment for current pipeline #42',
+    );
+  });
+
+  it('leaves the repository and the back link to the breadcrumbs of the shell', () => {
+    const wrapper = mountWrapper();
+
+    expect(wrapper.find('h1').attributes('data-head')).toBe('title');
+    expect(
+      wrapper.findAllComponents(RouterLinkStub).filter((link) => {
+        const name = (link.props('to') as { name?: string }).name;
+        return name === 'repo' || name === 'org';
+      }),
+    ).toHaveLength(0);
   });
 });
