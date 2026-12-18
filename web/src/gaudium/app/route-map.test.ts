@@ -34,12 +34,12 @@ vi.mock('../views/repo/RepoPullRequestsView.vue', () => ({ default: 'gaudium rep
 vi.mock('../views/repo/RepoPullRequestView.vue', () => ({ default: 'gaudium repo pull request' }));
 vi.mock('../views/repo/RepoManualView.vue', () => ({ default: 'gaudium repo manual' }));
 vi.mock('../views/repo-settings/RepoSettingsLayout.vue', () => ({ default: 'gaudium repo settings layout' }));
+vi.mock('../views/repo-settings/ProjectView.vue', () => ({ default: 'gaudium repo settings project' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
-  'repo-settings',
   'repo-settings-secrets',
   'repo-settings-registries',
   'repo-settings-crons',
@@ -159,6 +159,12 @@ describe('gaudiumRoutes on the upstream router', () => {
 
     expect(await viewOf(layout)).toBe('gaudium repo settings layout');
     expect(layout?.meta).toEqual({ authentication: 'required' });
+  });
+
+  it('renders the Gaudium sections of the repository settings', async () => {
+    const byName = (name: string) => app.find((r) => r.name === name);
+
+    expect(await viewOf(byName('repo-settings'))).toBe('gaudium repo settings project');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

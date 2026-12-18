@@ -328,6 +328,13 @@
       "edit_title": "Edit cron {name}",
       "delete_title": "Delete the cron {name}?",
       "delete_effect": "It stops creating pipelines."
+    },
+    "repo_settings": {
+      "execution": "Execution",
+      "admin_only": "server admins only",
+      "trusted_admin": "Only server admins see and change the container privileges.",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard"
     }
   }
 }

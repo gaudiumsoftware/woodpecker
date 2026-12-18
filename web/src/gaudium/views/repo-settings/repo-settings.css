@@ -1,0 +1,116 @@
+/* Shared look of the repository settings sections. */
+.g-rs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.g-rs__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.g-rs__stack--tight {
+  gap: 12px;
+}
+
+.g-rs__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 18px;
+}
+
+.g-rs__timeout {
+  max-width: 220px;
+}
+
+.g-rs__help {
+  margin: 0;
+  color: var(--g-text-3);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.g-rs__code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--g-surface-2);
+  color: var(--g-text);
+  font:
+    12px/18px var(--font-mono),
+    monospace;
+}
+
+.g-rs__savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  background: var(--g-bg);
+}
+
+.g-rs__savebar--dirty {
+  padding: 12px 16px;
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow);
+}
+
+.g-rs__unsaved {
+  color: var(--g-text-2);
+  font-weight: 500;
+}
+
+.g-rs__spacer {
+  flex: 1;
+}
+
+.g-rs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 20px;
+}
+
+.g-rs__row + .g-rs__row {
+  border-top: 1px solid var(--g-border);
+}
+
+.g-rs__row-text {
+  flex: 1;
+  min-width: min(100%, 260px);
+}
+
+.g-rs__row-title {
+  display: block;
+  color: var(--g-text);
+  font-weight: 500;
+}
+
+.g-rs__row-desc {
+  margin: 2px 0 0;
+  color: var(--g-text-3);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.g-rs__danger {
+  border-color: var(--g-bad-line);
+}
+
+.g-rs__end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .g-rs__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
