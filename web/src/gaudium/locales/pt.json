@@ -314,7 +314,8 @@
       "readonly_note": "Este registry vem da configuração do servidor e não pode ser alterado aqui.",
       "password_keep": "A senha guardada não aparece. Deixe vazio para manter.",
       "delete_title": "Excluir as credenciais de {address}?",
-      "delete_effect": "Imagens privadas desse registry deixam de ser baixadas."
+      "delete_effect": "Imagens privadas desse registry deixam de ser baixadas.",
+      "view_source": "Ver na origem"
     },
     "crons": {
       "columns": {
@@ -340,6 +341,18 @@
         "preview": "Prévia: o último pipeline de {branch}",
         "step_help": "Só vale junto com um workflow.",
         "code": "Código do emblema"
+      },
+      "actions": {
+        "description": "Manutenção deste repositório no Woodpecker.",
+        "repair": "Recria o webhook e as permissões na forja. Use quando os pipelines param de disparar.",
+        "disable": "Para de receber webhooks. O histórico de pipelines fica guardado e dá para reativar depois.",
+        "enable": "Volta a receber os webhooks da forja.",
+        "danger_zone": "Zona de perigo",
+        "delete": "Apaga do Woodpecker todos os pipelines, logs, segredos e crons deste repositório. O repositório na forja não é afetado. Não dá para desfazer.",
+        "disable_title": "Desativar {name}?",
+        "disable_effect": "Pushes e pull requests deixam de criar pipelines até você reativar.",
+        "delete_title": "Excluir {name}?",
+        "type_name": "Digite {name} para confirmar"
       }
     }
   }

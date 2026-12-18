@@ -40,12 +40,12 @@ vi.mock('../views/repo-settings/RegistriesView.vue', () => ({ default: 'gaudium 
 vi.mock('../views/repo-settings/CronsView.vue', () => ({ default: 'gaudium repo settings crons' }));
 vi.mock('../views/repo-settings/BadgeView.vue', () => ({ default: 'gaudium repo settings badge' }));
 vi.mock('../views/repo-settings/ExtensionsView.vue', () => ({ default: 'gaudium repo settings extensions' }));
+vi.mock('../views/repo-settings/ActionsView.vue', () => ({ default: 'gaudium repo settings actions' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
-  'repo-settings-actions',
   '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
   '/orgs/:orgId',
   'org',
@@ -170,6 +170,7 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('repo-settings-crons'))).toBe('gaudium repo settings crons');
     expect(await viewOf(byName('repo-settings-badge'))).toBe('gaudium repo settings badge');
     expect(await viewOf(byName('repo-settings-extensions'))).toBe('gaudium repo settings extensions');
+    expect(await viewOf(byName('repo-settings-actions'))).toBe('gaudium repo settings actions');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

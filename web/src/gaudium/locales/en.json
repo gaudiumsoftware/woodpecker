@@ -314,7 +314,8 @@
       "readonly_note": "This registry comes from the server configuration and cannot be changed here.",
       "password_keep": "The stored password is not shown. Leave it empty to keep it.",
       "delete_title": "Delete the credentials of {address}?",
-      "delete_effect": "Private images from this registry will no longer be pulled."
+      "delete_effect": "Private images from this registry will no longer be pulled.",
+      "view_source": "View at the source"
     },
     "crons": {
       "columns": {
@@ -340,6 +341,18 @@
         "preview": "Preview: the last pipeline of {branch}",
         "step_help": "Only used together with a workflow.",
         "code": "Badge code"
+      },
+      "actions": {
+        "description": "Maintenance of this repository in Woodpecker.",
+        "repair": "Re-creates the webhook and the permissions in the forge. Use it when pipelines stop being triggered.",
+        "disable": "Stops receiving webhooks. The pipeline history is kept and the repository can be enabled again.",
+        "enable": "Receives webhooks from the forge again.",
+        "danger_zone": "Danger zone",
+        "delete": "Deletes all pipelines, logs, secrets and crons of this repository from Woodpecker. The repository in the forge is not affected. This cannot be undone.",
+        "disable_title": "Disable {name}?",
+        "disable_effect": "Pushes and pull requests stop creating pipelines until you enable it again.",
+        "delete_title": "Delete {name}?",
+        "type_name": "Type {name} to confirm"
       }
     }
   }

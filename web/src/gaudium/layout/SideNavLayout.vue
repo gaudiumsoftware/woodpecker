@@ -105,6 +105,7 @@ watch(
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   gap: 40px;
+  width: 100%;
   max-width: 1440px;
   margin: 0 auto;
   padding: 28px 28px 64px;
@@ -112,7 +113,7 @@ watch(
 
 .g-snl__side {
   position: sticky;
-  top: 76px;
+  top: 28px;
   align-self: start;
   min-width: 0;
 }

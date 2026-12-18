@@ -69,6 +69,9 @@
               />
             </template>
           </span>
+          <router-link v-else-if="sourceOf(row)" :to="sourceOf(row)!" class="g-mgr__link" data-action="source">
+            {{ $t('gaudium.registries.view_source') }}
+          </router-link>
         </template>
       </GTable>
     </GCard>
@@ -108,9 +111,11 @@
 <script lang="ts" setup>
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { RouteLocationRaw } from 'vue-router';
 
 import Icon from '~/components/atomic/Icon.vue';
 import useApiClient from '~/compositions/useApiClient';
+import useAuthentication from '~/compositions/useAuthentication';
 import { useAsyncAction } from '~/compositions/useAsyncAction';
 import useNotifications from '~/compositions/useNotifications';
 import { usePagination } from '~/compositions/usePaginate';
@@ -158,6 +163,7 @@ const notifications = useNotifications();
 const api = registryApi(useApiClient(), props);
 const levels = REGISTRY_LEVELS[props.scope];
 const formId = useId();
+const { user } = useAuthentication();
 
 const selected = ref<Partial<Registry>>();
 const formOpen = computed(() => selected.value !== undefined);
@@ -172,6 +178,13 @@ const { data, loading, hasMore, nextPage, resetPage } = usePagination(
 );
 
 const registries = computed<Row[]>(() => mergeLevels(data.value, (r) => r.address, props.scope, levels.length > 1));
+
+// Where an inherited registry can be edited; the global ones only for server admins.
+function sourceOf(row: Row): RouteLocationRaw | undefined {
+  if (row.level === 'org') return { name: 'org-settings-registries', params: { orgId: row.org_id } };
+  if (row.level === 'global' && user?.admin) return { name: 'admin-settings-registries' };
+  return undefined;
+}
 
 const columns = computed<TableColumn[]>(() => [
   { key: 'address', label: t('gaudium.registries.columns.address') },

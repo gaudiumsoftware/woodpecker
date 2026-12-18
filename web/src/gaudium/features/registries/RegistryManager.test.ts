@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import type { Registry } from '~/lib/api/types';
 
@@ -26,6 +27,19 @@ vi.mock('~/compositions/useApiClient', () => ({ default: () => api }));
 const notify = vi.fn();
 vi.mock('~/compositions/useNotifications', () => ({ default: () => ({ notify }) }));
 
+const auth = vi.hoisted(() => ({ user: { admin: false } }));
+vi.mock('~/compositions/useAuthentication', () => ({ default: () => auth }));
+
+const view = { template: '<div />' };
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [
+    { path: '/', component: view },
+    { path: '/orgs/:orgId/settings/registries', name: 'org-settings-registries', component: view },
+    { path: '/admin/registries', name: 'admin-settings-registries', component: view },
+  ],
+});
+
 function registry(address: string, repo_id: number, org_id: number, extra: Partial<Registry> = {}): Registry {
   return {
     id: `${repo_id}-${org_id}-${address}`,
@@ -42,7 +56,7 @@ function registry(address: string, repo_id: number, org_id: number, extra: Parti
 async function mountManager(props: { scope: Scope; repoId?: number; orgId?: number; title?: string }) {
   const wrapper = mount(RegistryManager, {
     props: { description: 'Registries of this place', ...props },
-    global: { plugins: [testI18n] },
+    global: { plugins: [router, testI18n] },
     attachTo: document.body,
   });
   await flushPromises();
@@ -74,6 +88,7 @@ beforeEach(() => {
   api.getRegistryList.mockResolvedValue([]);
   api.getOrgRegistryList.mockResolvedValue([]);
   api.getGlobalRegistryList.mockResolvedValue([]);
+  auth.user = { admin: false };
 });
 
 const SCOPES = [
@@ -202,6 +217,17 @@ describe('registryManager', () => {
     expect(list[2].find('[data-badge="inherited"]').text()).toBe('global registry');
     expect(list[1].find('button').exists()).toBe(false);
     expect(list[2].find('button').exists()).toBe(false);
+    expect(list[1].find('a[data-action="source"]').attributes('href')).toBe('/orgs/3/settings/registries');
+    // Global registries are edited in the admin area, so only server admins get the link.
+    expect(list[2].find('[data-action="source"]').exists()).toBe(false);
+  });
+
+  it('links the global registries to the admin area for server admins', async () => {
+    auth.user = { admin: true };
+    api.getGlobalRegistryList.mockResolvedValue([registry('ghcr.io', 0, 0)]);
+    const wrapper = await mountManager({ scope: 'repo', repoId: 7, orgId: 3 });
+
+    expect(rows(wrapper)[0].find('a[data-action="source"]').attributes('href')).toBe('/admin/registries');
   });
 
   it('shows the global registries read-only on the organization scope', async () => {

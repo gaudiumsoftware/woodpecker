@@ -51,7 +51,7 @@
         </template>
         <template #cell-schedule="{ row }">
           <span class="g-mgr__mono">{{ row.schedule }}</span>
-          <span class="g-mgr__sub g-mgr__muted"> {{ row.timezone }}</span>
+          <div class="g-mgr__sub">{{ row.timezone }}</div>
         </template>
         <template #cell-branch="{ row }">
           <span v-if="row.branch" class="g-mgr__mono">{{ row.branch }}</span>
