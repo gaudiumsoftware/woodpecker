@@ -126,6 +126,13 @@
   --g-shadow: 0 1px 2px rgb(9 9 11 / 0.04), 0 4px 16px rgb(9 9 11 / 0.06);
   --g-shadow-lg: 0 24px 64px rgb(9 9 11 / 0.18);
   --g-overlay: rgb(9 9 11 / 0.28);
+  /* Solid buttons: the same in both themes, so white text keeps AA. */
+  --g-primary: #2563eb;
+  --g-primary-hover: #1d4ed8;
+  --g-on-primary: #ffffff;
+  --g-danger: #dc2626;
+  --g-danger-hover: #b91c1c;
+  --g-on-danger: #ffffff;
 }
 
 :root[data-theme='dark'] {
@@ -221,4 +228,10 @@
   --g-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
   --g-shadow-lg: 0 24px 64px rgb(0 0 0 / 0.6);
   --g-overlay: rgb(0 0 0 / 0.6);
+  --g-primary: #2563eb;
+  --g-primary-hover: #1d4ed8;
+  --g-on-primary: #ffffff;
+  --g-danger: #dc2626;
+  --g-danger-hover: #b91c1c;
+  --g-on-danger: #ffffff;
 }

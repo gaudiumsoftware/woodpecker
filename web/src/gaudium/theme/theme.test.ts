@@ -76,6 +76,13 @@ const TEXT_PAIRS: [string, string][] = [
   ['--g-ok-text', '--g-surface'],
   ['--g-bad-text', '--g-surface'],
   ['--g-warn-text', '--g-surface'],
+  ['--g-on-primary', '--g-primary'],
+  ['--g-on-primary', '--g-primary-hover'],
+  ['--g-on-danger', '--g-danger'],
+  ['--g-on-danger', '--g-danger-hover'],
+  ['--g-surface', '--g-text'],
+  ['--g-accent-text', '--g-surface-2'],
+  ['--g-bad-text', '--g-surface-2'],
 ];
 
 // Status icons and the focus ring against the surfaces they sit on (WCAG 1.4.11, 3:1).
