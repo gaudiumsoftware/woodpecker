@@ -159,6 +159,12 @@
         "brand": "Woodpecker",
         "admin": "Administração",
         "login": "Entrar"
+      },
+      "sidenav": {
+        "open": "Menu de {title}, seção atual: {current}"
+      },
+      "page": {
+        "docs": "Documentação de “{topic}”"
       }
     }
   }
