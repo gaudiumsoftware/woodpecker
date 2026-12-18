@@ -147,3 +147,20 @@ func TestWorkflowSelectionRerunsNewDependentsOfTheConfigThatRunsNow(t *testing.T
 	})
 	assert.Equal(t, []string{"h", "e", "a"}, itemNames(kept))
 }
+
+// A pipeline canceled while a workflow ran ends killed, not canceled. When that workflow
+// still passed, only skipped workflows are left, and they run again.
+func TestWorkflowSelectionRerunsTheSkippedWorkflowsOfAKilledPipeline(t *testing.T) {
+	t.Parallel()
+
+	old := ran(1,
+		&model.Workflow{ID: 10, Name: "build", State: model.StatusSuccess},
+		&model.Workflow{ID: 11, Name: "lint", State: model.StatusSkipped},
+	)
+	s := selectFailedWorkflows(old, model.StatusKilled)
+	require.NotNil(t, s, "a killed pipeline can be restarted")
+
+	assert.True(t, s.rerun("lint", nil))
+	assert.False(t, s.rerun("build", nil))
+	assert.Equal(t, map[string]int64{"build": 1}, s.reused())
+}
