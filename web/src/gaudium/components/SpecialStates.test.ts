@@ -122,13 +122,6 @@ describe('specialStates', () => {
     expect(mountStates(errorPipeline()).text()).toContain('steps.build: image is required');
   });
 
-  it('names and links the pipeline that superseded this one', () => {
-    const link = mountStates(supersededPipeline()).getComponent(RouterLinkStub);
-
-    expect(link.text()).toBe('Superseded by #47');
-    expect(link.props('to')).toEqual({ name: 'repo-pipeline', params: { pipelineId: '47', stepId: '' } });
-  });
-
   it('shows the declined message', () => {
     expect(mountStates({ ...blockedPipeline(), status: 'declined' }).text()).toContain(
       'This pipeline has been declined!',
@@ -141,6 +134,8 @@ describe('specialStates', () => {
       failedPipeline(),
       runningPipeline(),
       { ...failedPipeline(), status: 'error' as const },
+      // The header names the newer pipeline on every tab.
+      supersededPipeline(),
       { ...supersededPipeline(), cancel_info: { canceled_by_user: 'alice', canceled_by_step: '', superseded_by: 0 } },
     ]) {
       expect(mountStates(pipeline).find('section').exists()).toBe(false);

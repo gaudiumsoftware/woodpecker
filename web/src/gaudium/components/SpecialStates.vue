@@ -20,15 +20,6 @@
     <p v-else-if="state === 'declined'" class="g-special__title">{{ $t('repo.pipeline.protected.declined') }}</p>
 
     <PipelineErrors v-else-if="state === 'error'" />
-
-    <p v-else-if="state === 'superseded'" class="g-special__text">
-      <RouterLink
-        class="g-special__link"
-        :to="{ name: 'repo-pipeline', params: { pipelineId: `${supersededBy}`, stepId: '' } }"
-      >
-        {{ $t('repo.pipeline.cancel_info.superseded_by', { pipelineId: supersededBy }) }}
-      </RouterLink>
-    </p>
   </section>
 </template>
 
@@ -59,7 +50,6 @@ const repoPermissions = requiredInject('repo-permissions');
 
 const state = computed(() => specialState(pipeline));
 const changedFiles = computed(() => pipeline.changed_files?.length ?? 0);
-const supersededBy = computed(() => pipeline.cancel_info?.superseded_by ?? 0);
 
 const rule = computed(() => {
   switch (repo.value.require_approval) {
