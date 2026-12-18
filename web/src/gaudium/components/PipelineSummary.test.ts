@@ -4,16 +4,18 @@ import { createI18n } from 'vue-i18n';
 
 import upstreamEn from '~/assets/locales/en.json';
 import type { Pipeline } from '~/lib/api/types';
+import { reusedWorkflows } from '~/lib/pipeline';
+import type { ReusedWorkflow } from '~/lib/pipeline';
 
-import { failedPipeline, finishedPipeline, runningPipeline } from '../lib/fixtures';
+import { failedPipeline, finishedPipeline, partialRestartPipeline, runningPipeline } from '../lib/fixtures';
 import gaudiumEn from '../locales/en.json';
 import PipelineSummary from './PipelineSummary.vue';
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: { ...upstreamEn, ...gaudiumEn } } });
 
-function mountSummary(pipeline: Pipeline, eta?: number) {
+function mountSummary(pipeline: Pipeline, eta?: number, reused?: ReusedWorkflow[]) {
   return mount(PipelineSummary, {
-    props: { pipeline, eta },
+    props: { pipeline, eta, reused },
     global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
   });
 }
@@ -56,5 +58,24 @@ describe('pipelineSummary', () => {
     expect(metric(mountSummary(runningPipeline(), eta), 'eta').text()).toBe(expected);
     expect(metric(mountSummary(runningPipeline()), 'eta').text()).toBe('No estimate');
     expect(metric(mountSummary(finishedPipeline(), eta), 'eta').exists()).toBe(false);
+  });
+
+  it('counts the reused workflows apart from the ones that ran', () => {
+    const pipeline = partialRestartPipeline();
+    const reused = reusedWorkflows(pipeline, [failedPipeline()]).slice(0, 2);
+    const plain = mountSummary(pipeline);
+    const wrapper = mountSummary(pipeline, undefined, reused);
+
+    expect(wrapper.get('[data-metric="reused"] dt').text()).toBe('Reused');
+    expect(metric(wrapper, 'reused').text()).toBe('2');
+    for (const key of ['workflows', 'steps', 'failures']) {
+      expect(metric(wrapper, key).text()).toBe(metric(plain, key).text());
+    }
+    expect(metric(wrapper, 'workflows').text()).toBe(`${new Set(pipeline.workflows!.map((w) => w.name)).size}`);
+  });
+
+  it('has no reused metric when nothing was reused', () => {
+    expect(metric(mountSummary(finishedPipeline()), 'reused').exists()).toBe(false);
+    expect(metric(mountSummary(finishedPipeline(), undefined, []), 'reused').exists()).toBe(false);
   });
 });

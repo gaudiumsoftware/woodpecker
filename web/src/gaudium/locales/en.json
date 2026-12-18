@@ -33,6 +33,7 @@
         "duration": "Duration",
         "queue": "Queue",
         "workflows": "Workflows",
+        "reused": "Reused",
         "steps": "Steps",
         "failures": "Failures",
         "eta": "Estimated finish",

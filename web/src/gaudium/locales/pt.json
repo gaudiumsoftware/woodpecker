@@ -33,6 +33,7 @@
         "duration": "Duração",
         "queue": "Fila",
         "workflows": "Workflows",
+        "reused": "Reaproveitados",
         "steps": "Steps",
         "failures": "Falhas",
         "eta": "Término previsto",

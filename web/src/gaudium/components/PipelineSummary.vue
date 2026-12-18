@@ -28,12 +28,19 @@ import { useI18n } from 'vue-i18n';
 
 import { useDate } from '~/compositions/useDate';
 import type { Pipeline, PipelineStatus } from '~/lib/api/types';
+import type { ReusedWorkflow } from '~/lib/pipeline';
 
 import { buildWorkflowGraph } from '../lib/graph';
 
-const { pipeline, eta = undefined } = defineProps<{
+const {
+  pipeline,
+  eta = undefined,
+  reused = [],
+} = defineProps<{
   pipeline: Pipeline;
   eta?: number;
+  // Workflows a partial restart took from the pipelines before it; the other counts leave them out.
+  reused?: ReusedWorkflow[];
 }>();
 
 const { t, locale } = useI18n();
@@ -80,6 +87,9 @@ const metrics = computed(() => {
       label: t('gaudium.pipeline.summary.workflows'),
       value: `${buildWorkflowGraph(pipeline).nodes.length}`,
     },
+    ...(reused.length > 0
+      ? [{ key: 'reused', label: t('gaudium.pipeline.summary.reused'), value: `${reused.length}` }]
+      : []),
     { key: 'steps', label: t('gaudium.pipeline.summary.steps'), value: `${steps.value.length}` },
     { key: 'failures', label: t('gaudium.pipeline.summary.failures'), value: `${failures.value}` },
   ];
