@@ -210,6 +210,10 @@
       "invalid": "Este link não tem um endereço válido da CLI. Comece o login pela CLI de novo.",
       "confirm": "Autorizar a CLI",
       "deny": "Negar"
+    },
+    "not_found": {
+      "title": "Página não encontrada",
+      "description": "O endereço {path} não existe ou você não tem acesso a ele."
     }
   }
 }

@@ -210,6 +210,10 @@
       "invalid": "This link has no valid CLI address. Start the sign-in from the CLI again.",
       "confirm": "Authorize the CLI",
       "deny": "Deny"
+    },
+    "not_found": {
+      "title": "Page not found",
+      "description": "The address {path} does not exist or you have no access to it."
     }
   }
 }

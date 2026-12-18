@@ -25,6 +25,7 @@ vi.mock('../views/home/HomeView.vue', () => ({ default: 'gaudium home' }));
 vi.mock('../views/home/RepoAddView.vue', () => ({ default: 'gaudium repo add' }));
 vi.mock('../views/auth/LoginView.vue', () => ({ default: 'gaudium login' }));
 vi.mock('../views/auth/CliAuthView.vue', () => ({ default: 'gaudium cli auth' }));
+vi.mock('../views/misc/NotFoundView.vue', () => ({ default: 'gaudium not found' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
@@ -77,7 +78,6 @@ const PENDING = [
   'user-cli-and-api',
   'user-agents',
   '/:repoOwner/:repoName/:pathMatch(.*)*',
-  'not-found',
 ];
 
 // Keys of every route that has a component, walking the tree as the map does.
@@ -136,6 +136,17 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('login'))).toBe('gaudium login');
     expect(byName('login')?.meta.layout).toBe('blank');
     expect(await viewOf(app.find((r) => r.path === '/cli/auth'))).toBe('gaudium cli auth');
+  });
+
+  it('sends a path that matches no route to the Gaudium not-found screen', async () => {
+    const { default: router } = await import('~/router');
+
+    // The deprecated upstream routes `/:ownerOrOrgId` and `/:repoOwner/:repoName/*` take almost any
+    // path; one with an empty segment reaches the catch-all.
+    const resolved = router.resolve('/no//such-page');
+
+    expect(resolved.name).toBe('not-found');
+    expect(await viewOf(resolved.matched.at(-1))).toBe('gaudium not found');
   });
 
   it('lists the routes that still have no Gaudium view', () => {
