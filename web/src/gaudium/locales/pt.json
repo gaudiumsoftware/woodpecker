@@ -68,7 +68,11 @@
     "ui": {
       "close": "Fechar",
       "loading": "Carregando…",
-      "none": "—"
+      "none": "—",
+      "key": "Chave",
+      "value": "Valor",
+      "empty_key": "A chave não pode ficar vazia.",
+      "duplicate_key": "Esta chave já está na lista."
     }
   }
 }

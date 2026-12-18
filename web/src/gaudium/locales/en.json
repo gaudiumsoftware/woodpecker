@@ -68,7 +68,11 @@
     "ui": {
       "close": "Close",
       "loading": "Loading…",
-      "none": "—"
+      "none": "—",
+      "key": "Key",
+      "value": "Value",
+      "empty_key": "The key cannot be empty.",
+      "duplicate_key": "This key is already in the list."
     }
   }
 }
