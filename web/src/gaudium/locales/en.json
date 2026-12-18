@@ -334,7 +334,13 @@
       "admin_only": "server admins only",
       "trusted_admin": "Only server admins see and change the container privileges.",
       "unsaved": "Unsaved changes",
-      "discard": "Discard"
+      "discard": "Discard",
+      "badge": {
+        "description": "Show the pipeline status in your README.",
+        "preview": "Preview: the last pipeline of {branch}",
+        "step_help": "Only used together with a workflow.",
+        "code": "Badge code"
+      }
     }
   }
 }

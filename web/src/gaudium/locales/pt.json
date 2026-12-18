@@ -334,7 +334,13 @@
       "admin_only": "só admins do servidor",
       "trusted_admin": "Só administradores do servidor veem e mudam os privilégios dos contêineres.",
       "unsaved": "Alterações não salvas",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "badge": {
+        "description": "Mostre o status do pipeline no README.",
+        "preview": "Prévia: o último pipeline de {branch}",
+        "step_help": "Só vale junto com um workflow.",
+        "code": "Código do emblema"
+      }
     }
   }
 }
