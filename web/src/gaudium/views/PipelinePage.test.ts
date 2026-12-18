@@ -114,6 +114,17 @@ describe('pipelinePage', () => {
     ]);
   });
 
+  it('gives the reason a selected workflow was skipped, when the API sends one', async () => {
+    const value = failedPipeline();
+    value.workflows!.find((w) => w.name === 'integration')!.error = 'depends on a failed workflow';
+    const wrapper = mountPage(value);
+    expect(wrapper.find('[data-workflow-reason]').exists()).toBe(false);
+
+    await workflowBlock(wrapper, 'integration').trigger('click');
+
+    expect(wrapper.get('[data-workflow-reason]').text()).toBe('depends on a failed workflow');
+  });
+
   it('falls back to the default workflow when the next pipeline lacks the chosen one', async () => {
     const wrapper = mountPage(finishedPipeline());
     await workflowBlock(wrapper, 'build').trigger('click');

@@ -58,6 +58,7 @@
                 </button>
               </div>
             </div>
+            <p v-if="variant.error" class="g-page__steps-reason" data-workflow-reason>{{ variant.error }}</p>
 
             <DependencyGraph
               v-if="view === 'graph'"
@@ -379,6 +380,11 @@ async function closeDrawer() {
   color: var(--g-text);
   font-size: 14px;
   font-weight: 600;
+}
+.g-page__steps-reason {
+  margin: -4px 0 12px;
+  color: var(--g-text-2);
+  font-size: 13px;
 }
 
 .g-page__scrim {

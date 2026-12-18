@@ -14,6 +14,7 @@
     tabindex="0"
     :aria-pressed="selected ? 'true' : 'false'"
     :aria-label="ariaLabel"
+    :title="reason"
     :data-node="node.id"
     @click="emit('select', node)"
     @keydown.enter.prevent="emit('select', node)"
@@ -105,12 +106,15 @@ const duration = computed(() => {
 
 const timeText = computed(() => duration.value ?? statusText(node.status));
 
+// Why the API skipped or stopped this node, when it says: shown on hover and read with the label.
+const reason = computed(() => (node.ref.error ? node.ref.error : undefined));
+
 const share = computed(() =>
   progress({ state: node.status, started: node.started }, history, Math.floor(now.value / 1000)),
 );
 
 const ariaLabel = computed(() =>
-  [node.label, variantsText.value, statusText(node.status), duration.value]
+  [node.label, variantsText.value, statusText(node.status), duration.value, reason.value]
     .filter((part) => part !== undefined)
     .join(', '),
 );

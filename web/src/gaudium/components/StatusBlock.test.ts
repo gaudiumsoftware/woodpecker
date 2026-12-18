@@ -105,6 +105,17 @@ describe('statusBlock', () => {
     expect(wrapper.attributes('aria-pressed')).toBe('true');
   });
 
+  it('gives the reason the API sends for a skipped block on hover and to assistive technology', () => {
+    const reason = 'depends on a failed workflow';
+    const skipped = mountBlock({
+      node: node('skipped', undefined, undefined, { ref: { name: 'build', error: reason } as GStep }),
+    });
+
+    expect(skipped.attributes('title')).toBe(reason);
+    expect(skipped.attributes('aria-label')).toBe(`build, skipped, ${reason}`);
+    expect(mountBlock({ node: node('skipped') }).attributes('title')).toBeUndefined();
+  });
+
   it('tells assistive technology the name, the status and the duration', () => {
     expect(mountBlock({ node: node('failure', 1000, 1005) }).attributes('aria-label')).toBe('build, failure, 00:05');
   });
