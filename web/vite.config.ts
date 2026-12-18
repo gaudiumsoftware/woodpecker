@@ -66,6 +66,7 @@ export default defineConfig({
   plugins: [
     vue(),
     VueI18nPlugin({
+      // Modified by Gaudium (G-002): also compile the Gaudium messages. See .gaudium/README.md.
       include: [
         path.resolve(import.meta.dirname, 'src/assets/locales/**'),
         path.resolve(import.meta.dirname, 'src/gaudium/locales/**'),

@@ -1,6 +1,7 @@
 import '~/compositions/useFavicon';
 import '~/tailwind.css';
 import '~/style.css';
+// Modified by Gaudium (G-001): load the Gaudium theme after the upstream styles. See .gaudium/README.md.
 import '~/gaudium/theme/theme.css';
 
 import { createPinia } from 'pinia';

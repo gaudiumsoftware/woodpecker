@@ -24,7 +24,17 @@ O custo de um sync vem de duas coisas: conflito de texto (os dois lados mexeram 
 4. **Servidor e agente: o mínimo, e de preferência vindo do upstream.** PR aberto lá entra com `git cherry-pick -x`. Correção genérica vira PR para o upstream também.
 5. **Sem reformatação, renomeação ou "aproveitei e arrumei"** em arquivos do upstream. Cada linha mudada é uma linha que pode conflitar.
 6. **Banco de dados: evitar migração própria.** Se for inevitável, a migração vai no fim da lista de `server/store/datastore/migration/migration.go`, com ID começando por `gaudium-`, e entra no registro.
-7. **Dependências** (`go.mod`, `web/package.json`): só quando preciso. No conflito de lockfile, fica a versão do upstream e o lockfile é gerado de novo.
+7. **Marque o que alterou.** Arquivo do upstream alterado leva, junto da mudança, o comentário `Modified by Gaudium (G-NNN): <o que mudou>. See .gaudium/README.md.` (em template Vue, `<!-- ... -->`). É a marca que a licença pede, e ajuda a achar o ponto de ligação num conflito.
+8. **Dependências** (`go.mod`, `web/package.json`): só quando preciso. No conflito de lockfile, fica a versão do upstream e o lockfile é gerado de novo.
+
+## Licença
+
+O Woodpecker é distribuído sob a [Apache License 2.0](../LICENSE), e este fork é um trabalho derivado dele. Para seguir a licença:
+
+- O `LICENSE` fica como está, e nenhum aviso de copyright do upstream é removido (os arquivos `.go` trazem o cabeçalho "Copyright ... Woodpecker Authors").
+- Todo arquivo do upstream alterado aqui tem o comentário `Modified by Gaudium (G-NNN)` junto da mudança e aparece no registro abaixo.
+- O nome e o logo do Woodpecker continuam na interface; o fork não se apresenta como versão oficial do projeto.
+- Código novo da Gaudium segue a mesma licença do repositório. As fontes Geist e Geist Mono (`web/src/gaudium/assets/fonts/`) são SIL OFL 1.1, com a licença ao lado.
 
 ## Registro de customizações
 

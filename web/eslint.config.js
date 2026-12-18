@@ -62,6 +62,7 @@ export default antfu(
     settings: {
       // Vue I18n
       'vue-i18n': {
+        // Modified by Gaudium (G-002): also check the Gaudium messages. See .gaudium/README.md.
         localeDir: ['./src/assets/locales/en.json', './src/gaudium/locales/en.json'],
         // Specify the version of `vue-i18n` you are using.
         // If not specified, the message will be parsed twice.

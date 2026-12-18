@@ -31,6 +31,7 @@ const loadLocaleMessages = async (locale: string) => {
   const messages = (await import(`~/assets/locales/${locale}.json`)) as { default: any };
 
   i18n.global.setLocaleMessage(locale, messages.default);
+  // Modified by Gaudium (G-002): merge the Gaudium messages after the upstream ones. See .gaudium/README.md.
   await mergeGaudiumMessages(i18n.global, locale);
 
   return nextTick();
