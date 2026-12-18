@@ -1,0 +1,132 @@
+/* Shared look of the secret, registry and cron managers and their forms. */
+.g-mgr {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.g-mgr__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.g-mgr__name-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--g-text-3);
+}
+
+.g-mgr__mono {
+  font-family: var(--font-mono), monospace;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.g-mgr__strong {
+  font-weight: 500;
+}
+
+.g-mgr__sub {
+  margin-top: 2px;
+  color: var(--g-text-3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.g-mgr__muted {
+  color: var(--g-text-3);
+}
+
+.g-mgr__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.g-mgr__chip {
+  padding: 0 7px;
+  border: 1px solid var(--g-border);
+  border-radius: 6px;
+  background: var(--g-surface-2);
+  color: var(--g-text-2);
+  font:
+    12px/20px var(--font-mono),
+    monospace;
+  white-space: nowrap;
+}
+
+.g-mgr__chip--warn {
+  border-color: var(--g-warn-line);
+  background: var(--g-warn-soft);
+  color: var(--g-warn-text);
+}
+
+.g-mgr__images {
+  display: flex;
+  flex-direction: column;
+  color: var(--g-text-2);
+  font:
+    12px/18px var(--font-mono),
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.g-mgr__actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.g-mgr__link {
+  color: var(--g-accent-text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.g-mgr__link:hover {
+  text-decoration: underline;
+}
+
+.g-mgr__link:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+.g-mgr__row--off {
+  opacity: 0.7;
+}
+
+.g-mform {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.g-mform__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.g-mform__info {
+  margin: 0;
+  color: var(--g-text-2);
+  font-size: 13px;
+}
+
+.g-mform__error {
+  margin: 0;
+  color: var(--g-bad-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .g-mform__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

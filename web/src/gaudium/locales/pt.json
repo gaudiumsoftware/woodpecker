@@ -283,6 +283,24 @@
         "description": "Dispara um pipeline com o evento manual, sem precisar de push.",
         "note": "Se nenhum workflow rodar no evento manual, o pipeline não é criado e você volta para a lista com um aviso."
       }
+    },
+    "secrets": {
+      "columns": {
+        "name": "Nome",
+        "events": "Eventos",
+        "images": "Disponível para"
+      },
+      "all_steps": "Todos os plugins e steps",
+      "empty": "Segredos guardam senhas e tokens. Os pipelines leem com from_secret, e o valor nunca aparece no log.",
+      "edit_title": "Editar segredo {name}",
+      "name_help": "Nos pipelines, use from_secret com este nome. Não dá para mudar depois.",
+      "name_locked": "O nome é a chave e não muda.",
+      "value_keep": "O valor guardado não aparece. Deixe vazio para manter.",
+      "delete_title": "Excluir o segredo {name}?",
+      "delete_effect": "Os pipelines que usam from_secret: {name} vão falhar.",
+      "view_source": "Ver na origem",
+      "pr_chip": "Exposto a pull requests",
+      "pr_exposed": "Disponíveis em pull requests: {names}. Um pull request malicioso pode ler o valor. Se o repositório aceita pull requests de fora, tire o evento Pull Request ou exija aprovação."
     }
   }
 }

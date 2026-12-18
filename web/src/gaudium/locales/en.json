@@ -283,6 +283,24 @@
         "description": "Starts a pipeline with the manual event, no push needed.",
         "note": "If no workflow runs on the manual event, no pipeline is created and you go back to the list with a warning."
       }
+    },
+    "secrets": {
+      "columns": {
+        "name": "Name",
+        "events": "Events",
+        "images": "Available for"
+      },
+      "all_steps": "All plugins and steps",
+      "empty": "Secrets keep passwords and tokens. Pipelines read them with from_secret, and the value never shows in the log.",
+      "edit_title": "Edit secret {name}",
+      "name_help": "In pipelines, use from_secret with this name. It cannot be changed later.",
+      "name_locked": "The name is the key and does not change.",
+      "value_keep": "The stored value is not shown. Leave it empty to keep it.",
+      "delete_title": "Delete the secret {name}?",
+      "delete_effect": "Pipelines that use from_secret: {name} will fail.",
+      "view_source": "View at the source",
+      "pr_chip": "Exposed to pull requests",
+      "pr_exposed": "Available to pull requests: {names}. A malicious pull request can read the value. If the repository accepts pull requests from outside, remove the Pull Request event or require approval."
     }
   }
 }
