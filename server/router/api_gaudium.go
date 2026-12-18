@@ -32,5 +32,10 @@ func gaudiumRoutes(apiBase *gin.RouterGroup) {
 			session.SetPerm(),
 			session.MustPull,
 			api.GetGaudiumRepoInsights)
+		gaudium.GET("/repos/:repo_id/pipelines/workflow-states",
+			session.SetRepo(),
+			session.SetPerm(),
+			session.MustPull,
+			api.GetGaudiumWorkflowStates)
 	}
 }

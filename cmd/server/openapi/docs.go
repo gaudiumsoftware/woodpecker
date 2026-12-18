@@ -825,6 +825,56 @@ const docTemplate = `{
                 }
             }
         },
+        "/gaudium/repos/{repo_id}/pipelines/workflow-states": {
+            "get": {
+                "description": "For each requested pipeline number of the repository, the name and state of its workflows ordered by pid. Numbers without a pipeline are left out. The pipeline list of the upstream API carries no workflows.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Gaudium"
+                ],
+                "summary": "Get the workflow states of several pipelines",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the repository id",
+                        "name": "repo_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "comma separated pipeline numbers, from 1 to 50",
+                        "name": "numbers",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/WorkflowState"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/gaudium/user/repos/recent": {
             "get": {
                 "description": "For each active repository of GET /user/repos, its last n pipelines (newest first) and the median duration in seconds of the successful ones.",
@@ -6386,6 +6436,17 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "WorkflowState": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "state": {
+                    "$ref": "#/definitions/StatusValue"
                 }
             }
         },

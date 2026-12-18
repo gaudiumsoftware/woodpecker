@@ -39,6 +39,10 @@ func (gaudiumCapableStore) RepoInsights(int64) (*model.RepoInsights, error) {
 	return nil, nil
 }
 
+func (gaudiumCapableStore) PipelineWorkflowStates(int64, []int64) (map[int64][]model.WorkflowState, error) {
+	return nil, nil
+}
+
 func contextWithStore(s store.Store) *gin.Context {
 	gin.SetMode(gin.TestMode)
 	c, _ := gin.CreateTestContext(httptest.NewRecorder())

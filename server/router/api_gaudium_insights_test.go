@@ -66,6 +66,7 @@ func TestGaudiumAggregateRoutes(t *testing.T) {
 	repoPath := "/api/repos/" + strconv.FormatInt(repo.ID, 10)
 	recentPath := "/api/gaudium/user/repos/recent"
 	insightsPath := "/api/gaudium/repos/" + strconv.FormatInt(repo.ID, 10) + "/insights"
+	workflowStatesPath := "/api/gaudium/repos/" + strconv.FormatInt(repo.ID, 10) + "/pipelines/workflow-states?numbers=1"
 
 	get := func(user *model.User, path string) *httptest.ResponseRecorder {
 		e := gin.New()
@@ -85,12 +86,14 @@ func TestGaudiumAggregateRoutes(t *testing.T) {
 	t.Run("without session", func(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, get(nil, recentPath).Code)
 		assert.Equal(t, http.StatusUnauthorized, get(nil, insightsPath).Code)
+		assert.Equal(t, http.StatusUnauthorized, get(nil, workflowStatesPath).Code)
 	})
 
 	t.Run("user without access to a private repository gets what GET /api/repos/:repo_id gives", func(t *testing.T) {
 		upstream := get(bob, repoPath).Code
 		assert.Equal(t, http.StatusNotFound, upstream)
 		assert.Equal(t, upstream, get(bob, insightsPath).Code)
+		assert.Equal(t, upstream, get(bob, workflowStatesPath).Code)
 	})
 
 	t.Run("user with access", func(t *testing.T) {
@@ -101,5 +104,9 @@ func TestGaudiumAggregateRoutes(t *testing.T) {
 		insights := get(alice, insightsPath)
 		require.Equal(t, http.StatusOK, insights.Code, insights.Body.String())
 		assert.Contains(t, insights.Body.String(), `"sample":0`)
+
+		workflowStates := get(alice, workflowStatesPath)
+		require.Equal(t, http.StatusOK, workflowStates.Code, workflowStates.Body.String())
+		assert.JSONEq(t, `{}`, workflowStates.Body.String())
 	})
 }

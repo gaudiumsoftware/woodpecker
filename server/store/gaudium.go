@@ -32,6 +32,10 @@ type GaudiumStore interface {
 	RecentPipelineStatuses(repoIDs []int64, n int) (map[int64]*model.RepoRecent, error)
 	// RepoInsights returns the health metrics of a repository.
 	RepoInsights(repoID int64) (*model.RepoInsights, error)
+	// PipelineWorkflowStates returns the workflows of the requested pipelines of a
+	// repository, by pipeline number and ordered by pid. Numbers without a
+	// pipeline are left out.
+	PipelineWorkflowStates(repoID int64, numbers []int64) (map[int64][]model.WorkflowState, error)
 }
 
 // GaudiumFromContext returns the store of the context as a GaudiumStore, and false

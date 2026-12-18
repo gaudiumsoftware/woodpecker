@@ -33,6 +33,13 @@ type RepoRecent struct {
 	MedianSuccessDuration *int64           `json:"median_success_duration"`
 } //	@name	RepoRecent
 
+// WorkflowState is the slice of a workflow that a pipeline list needs to draw the
+// strip of its workflows.
+type WorkflowState struct {
+	Name  string      `json:"name"`
+	State StatusValue `json:"state"`
+} //	@name	WorkflowState
+
 // StepFailures counts how often a step failed among the runs it had.
 type StepFailures struct {
 	Name     string `json:"name"`
