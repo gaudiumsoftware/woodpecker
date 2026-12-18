@@ -7,7 +7,18 @@
       "detached": "Services e steps em segundo plano",
       "show_all": "Mostrar todos (mais {count})",
       "graph": "Grafo de dependências",
-      "list": "Workflows e steps"
+      "list": "Workflows e steps",
+      "summary": {
+        "title": "Resumo",
+        "duration": "Duração",
+        "queue": "Fila",
+        "workflows": "Workflows",
+        "steps": "Steps",
+        "failures": "Falhas",
+        "eta": "Término previsto",
+        "no_eta": "Sem previsão",
+        "first_failure": "Ir para a primeira falha: {step}"
+      }
     }
   }
 }

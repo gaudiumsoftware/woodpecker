@@ -7,7 +7,18 @@
       "detached": "Services and detached steps",
       "show_all": "Show all ({count} more)",
       "graph": "Dependency graph",
-      "list": "Workflows and steps"
+      "list": "Workflows and steps",
+      "summary": {
+        "title": "Summary",
+        "duration": "Duration",
+        "queue": "Queue",
+        "workflows": "Workflows",
+        "steps": "Steps",
+        "failures": "Failures",
+        "eta": "Estimated finish",
+        "no_eta": "No estimate",
+        "first_failure": "Go to the first failure: {step}"
+      }
     }
   }
 }
