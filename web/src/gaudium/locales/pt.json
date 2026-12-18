@@ -166,6 +166,9 @@
       "page": {
         "docs": "Documentação de “{topic}”"
       }
+    },
+    "home": {
+      "last_10": "Últimos 10 pipelines"
     }
   }
 }
