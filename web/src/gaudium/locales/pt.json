@@ -246,7 +246,8 @@
         "commit": "Commit",
         "workflows": "Workflows",
         "duration": "Duração",
-        "age": "Quando"
+        "age": "Quando",
+        "newest_first": "mais recentes primeiro"
       }
     }
   }
