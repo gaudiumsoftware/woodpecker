@@ -37,9 +37,6 @@
         :description="$t('user.settings.general.pipeline_logs.collapse_groups.desc')"
       />
     </InputField>
-
-    <!-- Modified by Gaudium (G-004): switch back to the upstream pipeline page. See .gaudium/README.md. -->
-    <ClassicPageToggle />
   </Settings>
 </template>
 
@@ -57,7 +54,6 @@ import { setI18nLanguage } from '~/compositions/useI18n';
 import { useTheme } from '~/compositions/useTheme';
 import useUserConfig from '~/compositions/useUserConfig';
 import { useWPTitle } from '~/compositions/useWPTitle';
-import ClassicPageToggle from '~/gaudium/components/ClassicPageToggle.vue'; // Modified by Gaudium (G-004). See .gaudium/README.md.
 
 const { locale, t } = useI18n();
 const { storeTheme } = useTheme();

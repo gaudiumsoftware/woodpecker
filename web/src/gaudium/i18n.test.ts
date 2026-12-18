@@ -20,8 +20,8 @@ describe('mergeGaudiumMessages', () => {
 
     await mergeGaudiumMessages(global, 'en');
 
-    expect(global.te('gaudium.pipeline.classic_page', 'en')).toBe(true);
-    expect(global.t('gaudium.pipeline.classic_page')).toBe('Classic pipeline page');
+    expect(global.te('gaudium.pipeline.graph', 'en')).toBe(true);
+    expect(global.t('gaudium.pipeline.graph')).toBe('Dependency graph');
     expect(global.t('repo.pipeline.tasks')).toBe('Tasks');
   });
 
@@ -31,7 +31,7 @@ describe('mergeGaudiumMessages', () => {
     await mergeGaudiumMessages(global, 'pt');
     global.locale.value = 'pt';
 
-    expect(global.t('gaudium.pipeline.classic_page')).toBe('Página de pipeline clássica');
+    expect(global.t('gaudium.pipeline.graph')).toBe('Grafo de dependências');
   });
 
   it('leaves a locale without a gaudium file untouched', async () => {
@@ -48,14 +48,14 @@ describe('upstream locale loading', () => {
     const { t } = i18n.global;
 
     await setI18nLanguage('pt');
-    expect(t('gaudium.pipeline.classic_page')).toBe('Página de pipeline clássica');
+    expect(t('gaudium.pipeline.graph')).toBe('Grafo de dependências');
     expect(t('repo.pipeline.tasks')).toBe('Tarefas');
 
     await setI18nLanguage('en');
-    await vi.waitFor(() => expect(t('gaudium.pipeline.classic_page')).toBe('Classic pipeline page'));
+    await vi.waitFor(() => expect(t('gaudium.pipeline.graph')).toBe('Dependency graph'));
     expect(t('repo.pipeline.tasks')).toBe('Tasks');
 
     await setI18nLanguage('pt');
-    expect(t('gaudium.pipeline.classic_page')).toBe('Página de pipeline clássica');
+    expect(t('gaudium.pipeline.graph')).toBe('Grafo de dependências');
   });
 });
