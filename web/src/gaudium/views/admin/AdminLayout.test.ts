@@ -4,7 +4,7 @@ import { defineComponent, h, inject } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 
 import { testI18n } from '../../ui/test-i18n';
-import { RELOAD_ADMIN_COUNTS } from './admin-counts';
+import { RELOAD_ADMIN_COUNTS, SET_ADMIN_QUEUE_COUNT } from './admin-counts';
 import AdminLayout from './AdminLayout.vue';
 
 const api = {
@@ -23,9 +23,11 @@ vi.mock('~/compositions/useAuthentication', () => ({ default: () => auth }));
 vi.mock('~/compositions/useConfig', () => ({ default: () => ({ version: '3.21.0-g1' }) }));
 
 let reloadCounts: (() => void) | undefined;
+let setQueueCount: ((count: number) => void) | undefined;
 const section = defineComponent({
   setup() {
     reloadCounts = inject(RELOAD_ADMIN_COUNTS);
+    setQueueCount = inject(SET_ADMIN_QUEUE_COUNT);
     return () => h('p', { class: 'section' }, 'section');
   },
 });
@@ -151,6 +153,16 @@ describe('adminLayout', () => {
     await flushPromises();
 
     expect(count(wrapper, 4).text()).toBe('5');
+  });
+
+  it('takes the queue count the queue section hands over, without asking the server again', async () => {
+    const wrapper = await mountAdmin();
+
+    setQueueCount?.(2);
+    await flushPromises();
+
+    expect(count(wrapper, 7).text()).toBe('2');
+    expect(api.getQueueInfo).toHaveBeenCalledTimes(1);
   });
 
   it('marks Forges as current on a forge page', async () => {

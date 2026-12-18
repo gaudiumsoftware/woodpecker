@@ -61,7 +61,6 @@ const PENDING = [
   'org-settings-registries',
   'org-settings-agents',
   '/org/:orgName/:pathMatch(.*)*',
-  'admin-settings-queue',
   '/admin/forges',
   'admin-settings-forges',
   'admin-settings-forge',

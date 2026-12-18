@@ -18,7 +18,7 @@ import { usePaginate } from '~/compositions/usePaginate';
 import SideNavLayout from '../../layout/SideNavLayout.vue';
 import type { NavItem } from '../../layout/types';
 import { SECTION_LABELS } from '../../layout/useBreadcrumbs';
-import { RELOAD_ADMIN_COUNTS } from './admin-counts';
+import { RELOAD_ADMIN_COUNTS, SET_ADMIN_QUEUE_COUNT } from './admin-counts';
 
 // The admin area (upstream AdminSettingsWrapper.vue): a side menu with the nine sections and the
 // section beside it. Only server admins get in; anyone else gets the upstream error toast and goes
@@ -68,6 +68,10 @@ async function loadCounts() {
 
 provide(RELOAD_ADMIN_COUNTS, () => {
   void loadCounts();
+});
+
+provide(SET_ADMIN_QUEUE_COUNT, (count) => {
+  queueCount.value = count;
 });
 
 onMounted(async () => {

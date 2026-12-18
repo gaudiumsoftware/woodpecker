@@ -383,6 +383,29 @@
         "columns": {
           "name": "Organização"
         }
+      },
+      "queue": {
+        "state_paused": "Pausada",
+        "state_running": "Processando",
+        "paused_note": "A fila está pausada. Nenhuma tarefa nova é entregue aos agentes; o que já está rodando continua.",
+        "completed": "tarefas concluídas desde o último reinício",
+        "refresh": "atualiza a cada 5 s",
+        "tasks_now": "{count} no momento",
+        "columns": {
+          "workflow": "Workflow",
+          "state": "Estado",
+          "agent": "Agente"
+        },
+        "state": {
+          "running": "rodando",
+          "pending": "pendente",
+          "waiting": "aguardando dependências",
+          "waiting_for": "esperando {deps}"
+        },
+        "no_tasks": "Nenhuma tarefa na fila agora.",
+        "slots": "Vagas por agente",
+        "slots_used": "{used}/{total} em uso",
+        "no_agents": "Nenhum agente em contato."
       }
     },
     "agents": {

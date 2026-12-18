@@ -383,6 +383,29 @@
         "columns": {
           "name": "Organization"
         }
+      },
+      "queue": {
+        "state_paused": "Paused",
+        "state_running": "Processing",
+        "paused_note": "The queue is paused. No new task goes to the agents; what is already running goes on.",
+        "completed": "tasks completed since the last restart",
+        "refresh": "refreshes every 5 s",
+        "tasks_now": "{count} now",
+        "columns": {
+          "workflow": "Workflow",
+          "state": "State",
+          "agent": "Agent"
+        },
+        "state": {
+          "running": "running",
+          "pending": "pending",
+          "waiting": "waiting on dependencies",
+          "waiting_for": "waiting for {deps}"
+        },
+        "no_tasks": "No task in the queue right now.",
+        "slots": "Slots per agent",
+        "slots_used": "{used}/{total} in use",
+        "no_agents": "No agent in contact."
       }
     },
     "agents": {
