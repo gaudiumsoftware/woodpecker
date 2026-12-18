@@ -202,6 +202,14 @@
       "title": "Sign in to Woodpecker",
       "with": "Sign in with {forge}",
       "hint": "You will be taken to the forge to authorize the sign-in."
+    },
+    "cli": {
+      "title": "Authorize woodpecker-cli?",
+      "description": "A terminal on this computer asked for access to your account {user}. The CLI will be able to do everything you do in the interface.",
+      "address": "Your token is sent only to the CLI at",
+      "invalid": "This link has no valid CLI address. Start the sign-in from the CLI again.",
+      "confirm": "Authorize the CLI",
+      "deny": "Deny"
     }
   }
 }

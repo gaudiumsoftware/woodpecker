@@ -202,6 +202,14 @@
       "title": "Entrar no Woodpecker",
       "with": "Entrar com {forge}",
       "hint": "Você vai ser levado à forja para autorizar a entrada."
+    },
+    "cli": {
+      "title": "Autorizar a woodpecker-cli?",
+      "description": "Um terminal neste computador pediu acesso à sua conta {user}. A CLI vai poder fazer tudo o que você faz na interface.",
+      "address": "O seu token vai só para a CLI em",
+      "invalid": "Este link não tem um endereço válido da CLI. Comece o login pela CLI de novo.",
+      "confirm": "Autorizar a CLI",
+      "deny": "Negar"
     }
   }
 }

@@ -24,6 +24,7 @@ vi.mock('../views/PipelinePage.vue', () => ({ default: 'gaudium pipeline page' }
 vi.mock('../views/home/HomeView.vue', () => ({ default: 'gaudium home' }));
 vi.mock('../views/home/RepoAddView.vue', () => ({ default: 'gaudium repo add' }));
 vi.mock('../views/auth/LoginView.vue', () => ({ default: 'gaudium login' }));
+vi.mock('../views/auth/CliAuthView.vue', () => ({ default: 'gaudium cli auth' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
@@ -75,7 +76,6 @@ const PENDING = [
   'user-registries',
   'user-cli-and-api',
   'user-agents',
-  '/cli/auth',
   '/:repoOwner/:repoName/:pathMatch(.*)*',
   'not-found',
 ];
@@ -135,6 +135,7 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('repo-add'))).toBe('gaudium repo add');
     expect(await viewOf(byName('login'))).toBe('gaudium login');
     expect(byName('login')?.meta.layout).toBe('blank');
+    expect(await viewOf(app.find((r) => r.path === '/cli/auth'))).toBe('gaudium cli auth');
   });
 
   it('lists the routes that still have no Gaudium view', () => {
