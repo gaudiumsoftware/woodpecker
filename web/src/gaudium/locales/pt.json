@@ -15,6 +15,11 @@
       "list": "Workflows e steps",
       "tabs": "Seções do pipeline",
       "tab_workflows": "Workflows",
+      "restart": {
+        "options": "Mais opções de reinício",
+        "failed": "Reiniciar só os que falharam",
+        "failed_desc": "Roda de novo o que falhou e o que depende disso. O que passou não roda de novo."
+      },
       "view": {
         "label": "Visualização",
         "graph": "Grafo",

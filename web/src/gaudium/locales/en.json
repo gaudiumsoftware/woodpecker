@@ -15,6 +15,11 @@
       "list": "Workflows and steps",
       "tabs": "Pipeline sections",
       "tab_workflows": "Workflows",
+      "restart": {
+        "options": "More restart options",
+        "failed": "Restart only the failed workflows",
+        "failed_desc": "Runs again what failed and what depends on it. What passed is not run again."
+      },
       "view": {
         "label": "View",
         "graph": "Graph",

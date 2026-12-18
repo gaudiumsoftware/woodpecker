@@ -94,6 +94,7 @@ const NON_TEXT_PAIRS: [string, string][] = [
   ['--g-focus', '--wp-background-100'],
   ['--g-focus', '--wp-background-200'],
   ['--g-focus', '--g-surface'],
+  ['--g-focus', '--g-surface-2'],
   ['--g-focus', '--g-bg'],
 ];
 
