@@ -47,6 +47,10 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   'not-found': async (): Promise<unknown> => import('../views/misc/NotFoundView.vue'),
   '/orgs/:orgId': async (): Promise<unknown> => import('../views/org/OrgLayout.vue'),
   org: async (): Promise<unknown> => import('../views/org/OrgReposView.vue'),
+  '/orgs/:orgId/settings': async (): Promise<unknown> => import('../views/org/OrgSettingsLayout.vue'),
+  'org-settings-secrets': async (): Promise<unknown> => import('../views/org/OrgSecretsView.vue'),
+  'org-settings-registries': async (): Promise<unknown> => import('../views/org/OrgRegistriesView.vue'),
+  'org-settings-agents': async (): Promise<unknown> => import('../views/org/OrgAgentsView.vue'),
 };
 
 const RELOADED = 'gaudium:chunk-reload';

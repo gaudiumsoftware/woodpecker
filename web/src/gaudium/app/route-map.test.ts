@@ -50,16 +50,16 @@ vi.mock('../views/admin/AdminSecretsView.vue', () => ({ default: 'gaudium admin 
 vi.mock('../views/admin/AdminInfoView.vue', () => ({ default: 'gaudium admin info' }));
 vi.mock('../views/org/OrgLayout.vue', () => ({ default: 'gaudium org layout' }));
 vi.mock('../views/org/OrgReposView.vue', () => ({ default: 'gaudium org repos' }));
+vi.mock('../views/org/OrgSettingsLayout.vue', () => ({ default: 'gaudium org settings layout' }));
+vi.mock('../views/org/OrgSecretsView.vue', () => ({ default: 'gaudium org secrets' }));
+vi.mock('../views/org/OrgRegistriesView.vue', () => ({ default: 'gaudium org registries' }));
+vi.mock('../views/org/OrgAgentsView.vue', () => ({ default: 'gaudium org agents' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
   '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
-  '/orgs/:orgId/settings',
-  'org-settings-secrets',
-  'org-settings-registries',
-  'org-settings-agents',
   '/org/:orgName/:pathMatch(.*)*',
   '/admin/forges',
   '/user',
@@ -195,6 +195,20 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(layout?.props).toEqual({ default: true });
     expect(layout?.meta).toEqual({});
     expect(await viewOf(repos)).toBe('gaudium org repos');
+  });
+
+  it('renders the Gaudium organization settings, still requiring a session and opening on the secrets', async () => {
+    const { default: router } = await import('~/router');
+    const byName = (name: string) => app.find((r) => r.name === name);
+    const layout = app.find((r) => r.path === '/orgs/:orgId/settings' && r.name === undefined);
+
+    expect(await viewOf(layout)).toBe('gaudium org settings layout');
+    expect(layout?.meta).toEqual({ authentication: 'required' });
+    expect(byName('org-settings')?.redirect).toEqual({ name: 'org-settings-secrets' });
+    expect(router.resolve({ name: 'org-settings', params: { orgId: '7' } }).path).toBe('/orgs/7/settings');
+    expect(await viewOf(byName('org-settings-secrets'))).toBe('gaudium org secrets');
+    expect(await viewOf(byName('org-settings-registries'))).toBe('gaudium org registries');
+    expect(await viewOf(byName('org-settings-agents'))).toBe('gaudium org agents');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {
