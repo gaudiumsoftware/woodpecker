@@ -15,13 +15,14 @@
     <div class="g-code__body">
       <div
         v-for="(line, index) in lines"
-        :id="lineId(index + 1)"
+        :id="numbered ? lineId(index + 1) : undefined"
         :key="index"
         class="g-code__line"
-        :class="{ 'g-code__line--marked': marked === index + 1 }"
+        :class="{ 'g-code__line--marked': marked === index + 1, 'g-code__line--plain': !numbered }"
         :aria-current="marked === index + 1 ? 'location' : undefined"
       >
         <router-link
+          v-if="numbered"
           :to="{ hash: `#${lineId(index + 1)}` }"
           replace
           class="g-code__number"
@@ -59,6 +60,7 @@ const {
   label = undefined,
   language = 'yaml',
   anchorPrefix = '',
+  numbered = true,
 } = defineProps<{
   code: string;
   title?: string;
@@ -66,6 +68,8 @@ const {
   label?: string;
   language?: 'yaml' | 'text';
   anchorPrefix?: string;
+  // Off for a short snippet, such as a command: no line numbers nor anchors.
+  numbered?: boolean;
 }>();
 
 const route = useRoute();
@@ -81,7 +85,7 @@ function lineId(line: number): string {
 
 const marked = computed(() => {
   const match = /^#(.*)L(\d+)$/.exec(decodeURIComponent(route.hash));
-  if (!match || match[1] !== anchorPrefix) return undefined;
+  if (!numbered || !match || match[1] !== anchorPrefix) return undefined;
   const line = Number(match[2]);
   return line >= 1 && line <= lines.value.length ? line : undefined;
 });
@@ -163,6 +167,11 @@ onBeforeUnmount(() => clearTimeout(timer));
   width: max-content;
 }
 
+.g-code__line--plain {
+  grid-template-columns: max-content;
+  padding-left: 16px;
+}
+
 .g-code__line--marked {
   background: var(--g-surface-2);
   box-shadow: inset 3px 0 0 var(--g-accent);
@@ -186,8 +195,11 @@ onBeforeUnmount(() => clearTimeout(timer));
 }
 
 .g-code__text {
-  padding-right: 16px;
+  padding: 0 16px 0 0;
+  border-radius: 0;
+  background: none;
   color: var(--g-text);
+  font: inherit;
   white-space: pre;
 }
 

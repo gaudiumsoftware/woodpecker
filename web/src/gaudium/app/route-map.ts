@@ -19,6 +19,7 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   'repo-pipeline-config': async (): Promise<unknown> => import('../views/pipeline/PipelineConfigView.vue'),
   'repo-pipeline-changed-files': async (): Promise<unknown> => import('../views/pipeline/PipelineChangedFilesView.vue'),
   'repo-pipeline-errors': async (): Promise<unknown> => import('../views/pipeline/PipelineErrorsView.vue'),
+  'repo-pipeline-debug': async (): Promise<unknown> => import('../views/pipeline/PipelineDebugView.vue'),
   repos: async (): Promise<unknown> => import('../views/home/HomeView.vue'),
   'repo-add': async (): Promise<unknown> => import('../views/home/RepoAddView.vue'),
   login: async (): Promise<unknown> => import('../views/auth/LoginView.vue'),

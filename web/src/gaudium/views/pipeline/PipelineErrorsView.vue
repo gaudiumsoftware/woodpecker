@@ -57,6 +57,7 @@
           icon="file-cog-outline"
           :to="item.to"
           :text="$t('gaudium.pipeline.errors.open_config')"
+          class="g-perrors__open"
           data-field="open-config"
         />
       </div>
@@ -235,6 +236,14 @@ useWPTitle(
 @media (max-width: 640px) {
   .g-perrors__row {
     flex-wrap: wrap;
+  }
+
+  .g-perrors__main {
+    flex-basis: calc(100% - 30px);
+  }
+
+  .g-perrors__open {
+    margin-left: 30px;
   }
 }
 </style>

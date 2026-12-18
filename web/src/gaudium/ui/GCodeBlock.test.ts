@@ -13,7 +13,7 @@ const router = createRouter({
 
 const CODE = Array.from({ length: 20 }, (_, i) => `key${i + 1}: value`).join('\n');
 
-function mountBlock(props: { code?: string; title?: string; anchorPrefix?: string } = {}) {
+function mountBlock(props: { code?: string; title?: string; anchorPrefix?: string; numbered?: boolean } = {}) {
   return mount(GCodeBlock, {
     props: { code: CODE, ...props },
     attachTo: document.body,
@@ -97,5 +97,16 @@ describe('gCodeBlock', () => {
     expect(wrapper.findAll('.g-code__comment').map((t) => t.text())).toEqual(['# build']);
     expect(wrapper.findAll('.g-code__key').map((t) => t.text())).toEqual(['steps', 'token', 'from_secret']);
     expect(wrapper.findAll('.g-code__secret').map((t) => t.text())).toEqual(['gh_token']);
+  });
+
+  it('shows a short snippet without line numbers nor anchors when not numbered', async () => {
+    await router.push('/repos/7/pipeline/42/config#L1');
+    const wrapper = mountBlock({ code: 'woodpecker-cli exec', numbered: false });
+    await flushPromises();
+
+    expect(wrapper.find('.g-code__number').exists()).toBe(false);
+    expect(wrapper.find('#L1').exists()).toBe(false);
+    expect(wrapper.find('.g-code__line--marked').exists()).toBe(false);
+    expect(wrapper.find('.g-code__text').text()).toBe('woodpecker-cli exec');
   });
 });
