@@ -68,6 +68,11 @@
         "intro": "Creates a pipeline with the {event} event from commit {commit}.",
         "target_placeholder": "e.g. production, staging",
         "task_placeholder": "Optional, e.g. migrate"
+      },
+      "config": {
+        "note": "Configuration used by this pipeline, at commit {commit}.",
+        "empty": "No configuration files",
+        "empty_desc": "The server returned no configuration for this pipeline."
       }
     },
     "ui": {

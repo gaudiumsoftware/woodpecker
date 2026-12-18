@@ -68,6 +68,11 @@
         "intro": "Cria um pipeline com o evento {event} a partir do commit {commit}.",
         "target_placeholder": "ex.: produção, homologação",
         "task_placeholder": "Opcional, ex.: migrar"
+      },
+      "config": {
+        "note": "Configuração usada por este pipeline, no commit {commit}.",
+        "empty": "Nenhum arquivo de configuração",
+        "empty_desc": "O servidor não devolveu configuração para este pipeline."
       }
     },
     "ui": {
