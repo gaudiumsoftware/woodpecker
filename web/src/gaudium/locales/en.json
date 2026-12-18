@@ -136,6 +136,23 @@
         "title": "Pipeline feed",
         "running": "running",
         "running_first": "running first"
+      },
+      "theme": {
+        "label": "Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "account": {
+        "menu": "Account menu",
+        "admin_role": "Administrator",
+        "account": "Your account",
+        "cli": "CLI and API",
+        "admin": "Administration",
+        "docs": "Documentation",
+        "api": "API",
+        "logout": "Sign out",
+        "version": "Woodpecker {version}"
       }
     }
   }

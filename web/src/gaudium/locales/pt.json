@@ -136,6 +136,23 @@
         "title": "Feed de pipelines",
         "running": "rodando",
         "running_first": "rodando primeiro"
+      },
+      "theme": {
+        "label": "Tema",
+        "light": "Claro",
+        "dark": "Escuro",
+        "system": "Do sistema"
+      },
+      "account": {
+        "menu": "Menu da conta",
+        "admin_role": "Administrador",
+        "account": "Sua conta",
+        "cli": "CLI e API",
+        "admin": "Administração",
+        "docs": "Documentação",
+        "api": "API",
+        "logout": "Sair",
+        "version": "Woodpecker {version}"
       }
     }
   }
