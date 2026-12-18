@@ -73,6 +73,14 @@
         "note": "Configuração usada por este pipeline, no commit {commit}.",
         "empty": "Nenhum arquivo de configuração",
         "empty_desc": "O servidor não devolveu configuração para este pipeline."
+      },
+      "files": {
+        "title": "{n} arquivo alterado | {n} arquivos alterados",
+        "commit": "no commit {commit}",
+        "count": "{n} arquivo | {n} arquivos",
+        "note": "Os workflows com condição de caminho (when: path) usam esta lista para decidir se rodam.",
+        "empty": "Nenhum arquivo alterado",
+        "empty_desc": "A forja não mandou a lista de arquivos alterados deste pipeline. Pipelines de cron e manuais nunca têm essa lista."
       }
     },
     "ui": {

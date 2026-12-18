@@ -38,7 +38,6 @@ vi.mock('../views/repo/RepoManualView.vue', () => ({ default: 'gaudium repo manu
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
-  'repo-pipeline-changed-files',
   'repo-pipeline-errors',
   'repo-pipeline-debug',
   '/repos/:repoId/settings',

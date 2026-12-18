@@ -73,6 +73,14 @@
         "note": "Configuration used by this pipeline, at commit {commit}.",
         "empty": "No configuration files",
         "empty_desc": "The server returned no configuration for this pipeline."
+      },
+      "files": {
+        "title": "{n} changed file | {n} changed files",
+        "commit": "at commit {commit}",
+        "count": "{n} file | {n} files",
+        "note": "Workflows with a path condition (when: path) use this list to decide whether they run.",
+        "empty": "No changed files",
+        "empty_desc": "The forge sent no list of changed files for this pipeline. Cron and manual pipelines never have one."
       }
     },
     "ui": {
