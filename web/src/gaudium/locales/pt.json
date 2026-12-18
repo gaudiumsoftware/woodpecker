@@ -8,6 +8,8 @@
       "show_all": "Mostrar todos (mais {count})",
       "graph": "Grafo de dependências",
       "list": "Workflows e steps",
+      "tabs": "Seções do pipeline",
+      "tab_workflows": "Workflows",
       "summary": {
         "title": "Resumo",
         "duration": "Duração",
