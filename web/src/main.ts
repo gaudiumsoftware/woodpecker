@@ -1,6 +1,7 @@
 import '~/compositions/useFavicon';
 import '~/tailwind.css';
 import '~/style.css';
+import '~/gaudium/theme/theme.css';
 
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';

@@ -35,9 +35,10 @@ Uma linha por customização que está na `gaudium`. O `sync-report.sh` lê esta
 
 Mantenha o formato `| G-NNN | ... |`: é o que o script procura.
 
-| ID    | O que muda                                                                                        | Arquivos nossos                                       | Upstream a vigiar                                                               | Origem |
-| ----- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
-| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*` | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/` | `web/eslint.config.js`, `web/vite.config.ts`, `web/src/compositions/useI18n.ts` |        |
+| ID    | O que muda                                                                                         | Arquivos nossos                                           | Upstream a vigiar                                                                                                                                                            | Origem |
+| ----- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| G-001 | Tema da Gaudium (claro e escuro, fonte Geist) em todas as telas, redefinindo as variáveis `--wp-*` | `web/src/gaudium/theme/`, `web/src/gaudium/assets/fonts/` | `web/src/main.ts`, `web/src/style.css`, `web/src/tailwind.css`, `web/src/compositions/useTheme.ts`, `web/src/components/layout/header/Navbar.vue`, `web/src/assets/logo.svg` |        |
+| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*`  | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/`     | `web/eslint.config.js`, `web/vite.config.ts`, `web/src/compositions/useI18n.ts`                                                                                              |        |
 
 ## Planejado
 
