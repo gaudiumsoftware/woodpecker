@@ -31,6 +31,10 @@
         "unstable": "Instável",
         "regression": "Regressão provável",
         "no_history": "Sem histórico"
+      },
+      "blocked": {
+        "reason": "Aprovação exigida para: {rule}",
+        "changed_files": "{count} arquivo alterado | {count} arquivos alterados"
       }
     }
   }
