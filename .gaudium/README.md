@@ -7,12 +7,12 @@ Esta pasta só existe no fork. Ela guarda as regras para customizar, o registro 
 
 ## Branches
 
-| Branch | Para quê | Regra |
-|---|---|---|
-| `main` | Espelho do `upstream/main` | Só fast-forward. Nunca commitar. |
-| `gaudium` | Customizações; é o que vai para produção | Recebe PRs de `feat/`, `fix/` e `sync/` |
-| `feat/...`, `fix/...` | Trabalho novo | Sai de `gaudium`, volta por PR (pode ser squash) |
-| `sync/AAAA-MM-DD` | Merge da `main` na `gaudium` | PR com merge commit; nunca squash nem rebase |
+| Branch                | Para quê                                 | Regra                                            |
+| --------------------- | ---------------------------------------- | ------------------------------------------------ |
+| `main`                | Espelho do `upstream/main`               | Só fast-forward. Nunca commitar.                 |
+| `gaudium`             | Customizações; é o que vai para produção | Recebe PRs de `feat/`, `fix/` e `sync/`          |
+| `feat/...`, `fix/...` | Trabalho novo                            | Sai de `gaudium`, volta por PR (pode ser squash) |
+| `sync/AAAA-MM-DD`     | Merge da `main` na `gaudium`             | PR com merge commit; nunca squash nem rebase     |
 
 ## Como customizar sem dor no sync
 
@@ -35,9 +35,9 @@ Uma linha por customização que está na `gaudium`. O `sync-report.sh` lê esta
 
 Mantenha o formato `| G-NNN | ... |`: é o que o script procura.
 
-| ID | O que muda | Arquivos nossos | Upstream a vigiar | Origem |
-|---|---|---|---|---|
-| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*` | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/` | `web/eslint.config.js` | |
+| ID    | O que muda                                                                                        | Arquivos nossos                                       | Upstream a vigiar      | Origem |
+| ----- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------- | ------ |
+| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*` | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/` | `web/eslint.config.js` |        |
 
 ## Planejado
 
@@ -50,6 +50,6 @@ Ainda não está na `gaudium`. Cada item entra no registro quando for implementa
 
 ## Último sync
 
-| Data | Upstream até | Observação |
-|---|---|---|
-| 2026-12-18 | `393195aa8` | Ponto de partida do fork: `gaudium` criada a partir da `main` |
+| Data       | Upstream até | Observação                                                    |
+| ---------- | ------------ | ------------------------------------------------------------- |
+| 2026-12-18 | `393195aa8`  | Ponto de partida do fork: `gaudium` criada a partir da `main` |

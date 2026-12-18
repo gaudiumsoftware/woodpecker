@@ -49,13 +49,13 @@ git merge main -m "chore(sync): upstream até $(git rev-parse --short main)"
 
 ### Conflitos de texto
 
-| Onde | O que fazer |
-|---|---|
-| `web/src/assets/locales/*.json` | Fica a versão do upstream (`git checkout --theirs <arquivo>`; no merge, `theirs` é a `main`). Os nossos textos moram em `web/src/gaudium/locales/`. |
-| `web/pnpm-lock.yaml`, `go.sum` | Fica a versão do upstream e o lockfile é gerado de novo: `cd web && pnpm install`, `go mod tidy`. |
-| Arquivo do upstream com edição nossa registrada | Mantenha a mudança do upstream e reaplique a nossa por cima. Confira o motivo na linha do registro. |
-| Código gerado (mocks, OpenAPI) | Não resolva à mão: `make generate` e `make generate-openapi`. |
-| PR do upstream que tínhamos trazido com cherry-pick e que agora entrou | Fica a versão do upstream. Apague a linha do registro. |
+| Onde                                                                   | O que fazer                                                                                                                                         |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/src/assets/locales/*.json`                                        | Fica a versão do upstream (`git checkout --theirs <arquivo>`; no merge, `theirs` é a `main`). Os nossos textos moram em `web/src/gaudium/locales/`. |
+| `web/pnpm-lock.yaml`, `go.sum`                                         | Fica a versão do upstream e o lockfile é gerado de novo: `cd web && pnpm install`, `go mod tidy`.                                                   |
+| Arquivo do upstream com edição nossa registrada                        | Mantenha a mudança do upstream e reaplique a nossa por cima. Confira o motivo na linha do registro.                                                 |
+| Código gerado (mocks, OpenAPI)                                         | Não resolva à mão: `make generate` e `make generate-openapi`.                                                                                       |
+| PR do upstream que tínhamos trazido com cherry-pick e que agora entrou | Fica a versão do upstream. Apague a linha do registro.                                                                                              |
 
 ### Conflitos de comportamento (o git não avisa)
 
