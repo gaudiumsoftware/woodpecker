@@ -42,7 +42,7 @@ export function buildPipeline(base: Partial<Pipeline>, specs: WorkflowSpec[]): P
         exit_code: step.exit_code ?? (step.state === 'failure' ? 1 : 0),
         started: step.started,
         finished: step.finished,
-        type: step.type ?? StepType.Commands,
+        type: step.type ?? (step.name === 'clone' ? StepType.Clone : StepType.Commands),
         ...(step.depends_on ? { depends_on: step.depends_on } : {}),
       };
     });
