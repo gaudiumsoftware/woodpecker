@@ -1,0 +1,50 @@
+/* Shared look of the Gaudium text, number and select controls (prototype `.inp`). */
+.g-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--g-border-2);
+  border-radius: 9px;
+  background: var(--g-surface);
+  color: var(--g-text);
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.g-input::placeholder {
+  color: var(--g-text-3);
+}
+
+.g-input:focus {
+  outline: 0;
+  border-color: var(--g-accent);
+  box-shadow: 0 0 0 3px var(--g-accent-soft);
+}
+
+.g-input:disabled,
+.g-input:read-only:not(select) {
+  background: var(--g-surface-2);
+  color: var(--g-text-2);
+}
+
+.g-input[aria-invalid='true'] {
+  border-color: var(--g-bad);
+}
+
+.g-input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--g-bad-soft);
+}
+
+.g-input--mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+textarea.g-input {
+  height: auto;
+  padding: 9px 12px;
+  line-height: 20px;
+  resize: vertical;
+}
