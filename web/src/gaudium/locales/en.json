@@ -2,7 +2,11 @@
   "gaudium": {
     "pipeline": {
       "classic_page": "Classic pipeline page",
-      "variants": "{count} variants"
+      "variants": "{count} variants",
+      "parallel": "in parallel",
+      "detached": "Services and detached steps",
+      "show_all": "Show all ({count} more)",
+      "graph": "Dependency graph"
     }
   }
 }
