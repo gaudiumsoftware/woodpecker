@@ -354,6 +354,11 @@
         "delete_title": "Delete {name}?",
         "type_name": "Type {name} to confirm"
       }
+    },
+    "admin": {
+      "info": {
+        "upstream": "Gaudium fork based on upstream {commit}, synced on {date}"
+      }
     }
   }
 }

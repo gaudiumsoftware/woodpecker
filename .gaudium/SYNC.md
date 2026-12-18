@@ -83,6 +83,7 @@ Depois suba a UI (`cd web && pnpm start`) e abra as telas que constam no registr
 ## 5. Fechar
 
 1. Atualize a tabela "Último sync" de [README.md](README.md) com a data e o commit do upstream.
+   No mesmo commit, ponha os mesmos `commit` (hash curto) e `date` (`AAAA-MM-DD`) em `web/src/gaudium/upstream.json`: é de lá que a seção Info do admin mostra a base do upstream.
 2. Commite e abra o PR `sync/AAAA-MM-DD` → `gaudium` com o relatório na descrição.
 3. Faça o merge com **merge commit**. Squash ou rebase apagam a ligação com o upstream, e o próximo sync repete todos os conflitos.
 

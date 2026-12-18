@@ -42,6 +42,7 @@ vi.mock('../views/repo-settings/BadgeView.vue', () => ({ default: 'gaudium repo 
 vi.mock('../views/repo-settings/ExtensionsView.vue', () => ({ default: 'gaudium repo settings extensions' }));
 vi.mock('../views/repo-settings/ActionsView.vue', () => ({ default: 'gaudium repo settings actions' }));
 vi.mock('../views/admin/AdminLayout.vue', () => ({ default: 'gaudium admin layout' }));
+vi.mock('../views/admin/AdminInfoView.vue', () => ({ default: 'gaudium admin info' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
@@ -55,7 +56,6 @@ const PENDING = [
   'org-settings-registries',
   'org-settings-agents',
   '/org/:orgName/:pathMatch(.*)*',
-  'admin-settings',
   'admin-settings-secrets',
   'admin-settings-registries',
   'admin-settings-repos',
@@ -179,6 +179,12 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(layout)).toBe('gaudium admin layout');
     expect(layout?.meta).toEqual({ authentication: 'required' });
     expect(layout?.children.map((child) => child.name ?? child.path)).toContain('admin-settings-agents');
+  });
+
+  it('renders the Gaudium admin sections', async () => {
+    const byName = (name: string) => app.find((r) => r.name === name);
+
+    expect(await viewOf(byName('admin-settings'))).toBe('gaudium admin info');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

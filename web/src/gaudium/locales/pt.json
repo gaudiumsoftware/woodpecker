@@ -354,6 +354,11 @@
         "delete_title": "Excluir {name}?",
         "type_name": "Digite {name} para confirmar"
       }
+    },
+    "admin": {
+      "info": {
+        "upstream": "Fork da Gaudium baseado no upstream {commit}, sincronizado em {date}"
+      }
     }
   }
 }
