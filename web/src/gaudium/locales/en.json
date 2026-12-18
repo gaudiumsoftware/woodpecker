@@ -73,6 +73,56 @@
       "value": "Value",
       "empty_key": "The key cannot be empty.",
       "duplicate_key": "This key is already in the list."
+    },
+    "layout": {
+      "crumbs": {
+        "repos": "Repositories",
+        "add_repo": "Add repository",
+        "branches": "Branches",
+        "pull_requests": "Pull requests",
+        "pull_request": "#{number}",
+        "pipeline": "Pipeline #{number}",
+        "manual": "Run pipeline",
+        "settings": "Settings",
+        "admin": "Administration",
+        "account": "Your account",
+        "forge": "Forge #{id}",
+        "forge_new": "New forge"
+      },
+      "sections": {
+        "repo": {
+          "general": "Project",
+          "secrets": "Secrets",
+          "registries": "Registries",
+          "crons": "Crons",
+          "badge": "Badge",
+          "extensions": "Extensions",
+          "actions": "Actions"
+        },
+        "org": {
+          "secrets": "Secrets",
+          "registries": "Registries",
+          "agents": "Agents"
+        },
+        "admin": {
+          "info": "Info",
+          "secrets": "Secrets",
+          "registries": "Registries",
+          "repos": "Repositories",
+          "users": "Users",
+          "orgs": "Organizations",
+          "agents": "Agents",
+          "queue": "Queue",
+          "forges": "Forges"
+        },
+        "user": {
+          "general": "Account",
+          "secrets": "Secrets",
+          "registries": "Registries",
+          "cli_and_api": "CLI and API",
+          "agents": "Agents"
+        }
+      }
     }
   }
 }

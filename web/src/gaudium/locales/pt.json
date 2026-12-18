@@ -73,6 +73,56 @@
       "value": "Valor",
       "empty_key": "A chave não pode ficar vazia.",
       "duplicate_key": "Esta chave já está na lista."
+    },
+    "layout": {
+      "crumbs": {
+        "repos": "Repositórios",
+        "add_repo": "Adicionar repositório",
+        "branches": "Branches",
+        "pull_requests": "Pull requests",
+        "pull_request": "#{number}",
+        "pipeline": "Pipeline #{number}",
+        "manual": "Rodar pipeline",
+        "settings": "Configurações",
+        "admin": "Administração",
+        "account": "Sua conta",
+        "forge": "Forja #{id}",
+        "forge_new": "Nova forja"
+      },
+      "sections": {
+        "repo": {
+          "general": "Projeto",
+          "secrets": "Segredos",
+          "registries": "Registries",
+          "crons": "Crons",
+          "badge": "Emblema",
+          "extensions": "Extensões",
+          "actions": "Ações"
+        },
+        "org": {
+          "secrets": "Segredos",
+          "registries": "Registries",
+          "agents": "Agentes"
+        },
+        "admin": {
+          "info": "Info",
+          "secrets": "Segredos",
+          "registries": "Registries",
+          "repos": "Repositórios",
+          "users": "Usuários",
+          "orgs": "Organizações",
+          "agents": "Agentes",
+          "queue": "Fila",
+          "forges": "Forjas"
+        },
+        "user": {
+          "general": "Conta",
+          "secrets": "Segredos",
+          "registries": "Registries",
+          "cli_and_api": "CLI e API",
+          "agents": "Agentes"
+        }
+      }
     }
   }
 }
