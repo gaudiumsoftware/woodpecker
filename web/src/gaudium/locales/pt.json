@@ -248,6 +248,9 @@
         "duration": "Duração",
         "age": "Quando",
         "newest_first": "mais recentes primeiro"
+      },
+      "branch": {
+        "description": "Inclui push, implantação e cron. Pull requests ficam na aba deles."
       }
     }
   }

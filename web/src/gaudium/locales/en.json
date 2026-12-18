@@ -248,6 +248,9 @@
         "duration": "Duration",
         "age": "When",
         "newest_first": "newest first"
+      },
+      "branch": {
+        "description": "Includes push, deploy and cron pipelines. Pull requests are in their own tab."
       }
     }
   }

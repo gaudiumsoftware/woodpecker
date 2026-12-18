@@ -9,6 +9,8 @@ type Loader = () => Promise<unknown>;
 export const GAUDIUM_VIEWS: Record<string, Loader> = {
   '/repos/:repoId': async (): Promise<unknown> => import('../views/repo/RepoLayout.vue'),
   repo: async (): Promise<unknown> => import('../views/repo/RepoPipelinesView.vue'),
+  'repo-branches': async (): Promise<unknown> => import('../views/repo/RepoBranchesView.vue'),
+  'repo-branch': async (): Promise<unknown> => import('../views/repo/RepoBranchView.vue'),
   '/repos/:repoId/pipeline/:pipelineId': async (): Promise<unknown> => import('../views/PipelineWrapper.vue'),
   'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
   repos: async (): Promise<unknown> => import('../views/home/HomeView.vue'),

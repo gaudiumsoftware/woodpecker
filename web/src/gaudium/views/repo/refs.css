@@ -1,0 +1,136 @@
+/* Rows of the branch and pull request lists, and the header of their filtered pipeline lists. */
+.g-refs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-refs > li + li {
+  border-top: 1px solid var(--g-border);
+}
+
+.g-refs__row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 8px 18px;
+  color: var(--g-text);
+  text-decoration: none;
+}
+
+.g-refs__row:hover {
+  background: var(--g-hover);
+  text-decoration: none;
+}
+
+.g-refs__row:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+.g-refs__status,
+.g-refs__status svg {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.g-refs__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.g-refs__name b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.g-refs__mono {
+  font-family: var(--font-mono), monospace;
+}
+
+.g-refs__number {
+  color: var(--g-text-2);
+  font-family: var(--font-mono), monospace;
+  font-weight: 400;
+}
+
+.g-refs__last {
+  color: var(--g-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.g-refs__go {
+  width: 16px;
+  height: 16px;
+  color: var(--g-text-3);
+}
+
+.g-refs-head {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.g-refs-head__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--g-text-2);
+  font-size: 13px;
+}
+
+.g-refs-head__back:hover {
+  color: var(--g-text);
+}
+
+.g-refs-head__title {
+  margin: 8px 0 2px;
+  color: var(--g-text);
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.g-refs-head__desc {
+  margin: 0;
+  color: var(--g-text-2);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .g-refs__row {
+    grid-template-columns: 20px minmax(0, 1fr) 16px;
+    grid-template-areas:
+      'status name go'
+      '. last go';
+    gap: 4px 12px;
+  }
+
+  .g-refs__status {
+    grid-area: status;
+  }
+
+  .g-refs__name {
+    grid-area: name;
+  }
+
+  .g-refs__last {
+    grid-area: last;
+  }
+
+  .g-refs__go {
+    grid-area: go;
+  }
+}
