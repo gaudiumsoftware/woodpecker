@@ -1,0 +1,62 @@
+import type { RouteComponent, RouteRecordRaw } from 'vue-router';
+
+// Loaders return `unknown` because, outside a .vue file, the type-aware lint sees `import('x.vue')`
+// as `any`.
+type Loader = () => Promise<unknown>;
+
+// The Gaudium view of each upstream route, by route name, or by full path for the wrappers that
+// have no name. A route missing here keeps the upstream view; route-map.test.ts lists those.
+export const GAUDIUM_VIEWS: Record<string, Loader> = {
+  '/repos/:repoId/pipeline/:pipelineId': async (): Promise<unknown> => import('../views/PipelineWrapper.vue'),
+  'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
+};
+
+const RELOADED = 'gaudium:chunk-reload';
+
+// A view chunk that fails to load (usually a deploy in the middle of a session, which removes the
+// old chunks) gets one more try, then one page reload, so the user does not get a blank screen.
+function resilient(load: Loader): Loader {
+  return async () => {
+    try {
+      const view = await load().catch(load);
+      sessionStorage.removeItem(RELOADED);
+      return view;
+    } catch (error) {
+      if (sessionStorage.getItem(RELOADED) === null) {
+        sessionStorage.setItem(RELOADED, '1');
+        window.location.reload();
+      }
+      throw error;
+    }
+  };
+}
+
+export function routeKey(route: RouteRecordRaw, fullPath: string): string {
+  return typeof route.name === 'string' ? route.name : fullPath;
+}
+
+export function joinPath(parent: string, path: string): string {
+  if (path.startsWith('/')) return path;
+  return path === '' ? parent : `${parent}/${path}`;
+}
+
+// Swaps the component of every route found in `views`, keeping name, path, meta, props, redirect
+// and children as the upstream router declares them.
+export function gaudiumRoutes(
+  routes: RouteRecordRaw[],
+  views: Record<string, Loader> = GAUDIUM_VIEWS,
+  parentPath = '',
+): RouteRecordRaw[] {
+  return routes.map((route) => {
+    const fullPath = joinPath(parentPath, route.path);
+    const view = views[routeKey(route, fullPath)];
+    const mapped = { ...route };
+    if (view !== undefined && route.component !== undefined) {
+      mapped.component = resilient(view) as () => Promise<RouteComponent>;
+    }
+    if (route.children) {
+      mapped.children = gaudiumRoutes(route.children, views, fullPath);
+    }
+    return mapped;
+  });
+}

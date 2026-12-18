@@ -5,8 +5,8 @@ import type { RouteRecordRaw } from 'vue-router';
 import useAuthentication from '~/compositions/useAuthentication';
 import useConfig from '~/compositions/useConfig';
 import useUserConfig from '~/compositions/useUserConfig';
-// Modified by Gaudium (G-003): the pipeline route renders the Gaudium pages unless the user picks the classic one. See .gaudium/README.md.
-import { pipelinePage, pipelineWrapper } from '~/gaudium/routes';
+// Modified by Gaudium (G-008): every route renders the Gaudium view from the route map. See .gaudium/README.md.
+import { gaudiumRoutes } from '~/gaudium/app/route-map';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -86,13 +86,13 @@ const routes: RouteRecordRaw[] = [
           },
           {
             path: 'pipeline/:pipelineId',
-            component: pipelineWrapper, // Modified by Gaudium (G-003). See .gaudium/README.md.
+            component: (): Component => import('~/views/repo/pipeline/PipelineWrapper.vue'),
             props: true,
             children: [
               {
                 path: ':stepId?',
                 name: 'repo-pipeline',
-                component: pipelinePage, // Modified by Gaudium (G-003). See .gaudium/README.md.
+                component: (): Component => import('~/views/repo/pipeline/Pipeline.vue'),
                 props: true,
               },
               {
@@ -372,7 +372,7 @@ const routes: RouteRecordRaw[] = [
 const { rootPath } = useConfig();
 const router = createRouter({
   history: createWebHistory(),
-  routes: routes.map((r) => ({ ...r, path: `${rootPath}${r.path}` })),
+  routes: gaudiumRoutes(routes).map((r) => ({ ...r, path: `${rootPath}${r.path}` })), // Modified by Gaudium (G-008). See .gaudium/README.md.
 });
 
 router.beforeEach(async (to, _, next) => {

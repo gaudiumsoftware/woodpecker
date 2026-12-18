@@ -1,0 +1,218 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import type { RouteRecordNormalized, RouteRecordRaw } from 'vue-router';
+
+import { GAUDIUM_VIEWS, gaudiumRoutes, joinPath, routeKey } from './route-map';
+
+// The upstream routes as router.ts declares them, captured on their way into the map.
+const upstream = vi.hoisted(() => ({ routes: [] as RouteRecordRaw[] }));
+vi.mock('./route-map', async (importOriginal) => {
+  const original = await importOriginal<typeof import('./route-map')>();
+  return {
+    ...original,
+    gaudiumRoutes: (...args: Parameters<typeof original.gaudiumRoutes>) => {
+      // router.ts calls it with the routes only; the unit tests below pass their own views.
+      if (args.length === 1) upstream.routes = args[0];
+      return original.gaudiumRoutes(...args);
+    },
+  };
+});
+
+// Each Gaudium view is replaced by a marker module that says which one it is.
+vi.mock('../views/PipelineWrapper.vue', () => ({ default: 'gaudium pipeline wrapper' }));
+vi.mock('../views/PipelinePage.vue', () => ({ default: 'gaudium pipeline page' }));
+
+// Routes that still render the upstream view. Each task that ports a screen removes its entry
+// here and adds it to GAUDIUM_VIEWS.
+const PENDING = [
+  '/repos',
+  'repos',
+  'repo-add',
+  '/repos/:repoId',
+  'repo',
+  'repo-branches',
+  'repo-branch',
+  'repo-pull-requests',
+  'repo-pull-request',
+  'repo-pipeline-changed-files',
+  'repo-pipeline-config',
+  'repo-pipeline-errors',
+  'repo-pipeline-debug',
+  '/repos/:repoId/settings',
+  'repo-settings',
+  'repo-settings-secrets',
+  'repo-settings-registries',
+  'repo-settings-crons',
+  'repo-settings-badge',
+  'repo-settings-actions',
+  'repo-settings-extensions',
+  'repo-manual',
+  '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
+  '/orgs/:orgId',
+  'org',
+  '/orgs/:orgId/settings',
+  'org-settings-secrets',
+  'org-settings-registries',
+  'org-settings-agents',
+  '/org/:orgName/:pathMatch(.*)*',
+  '/admin',
+  'admin-settings',
+  'admin-settings-secrets',
+  'admin-settings-registries',
+  'admin-settings-repos',
+  'admin-settings-users',
+  'admin-settings-orgs',
+  'admin-settings-agents',
+  'admin-settings-queue',
+  '/admin/forges',
+  'admin-settings-forges',
+  'admin-settings-forge',
+  'admin-settings-forge-create',
+  '/user',
+  'user',
+  'user-secrets',
+  'user-registries',
+  'user-cli-and-api',
+  'user-agents',
+  'login',
+  '/cli/auth',
+  '/:repoOwner/:repoName/:pathMatch(.*)*',
+  'not-found',
+];
+
+// Keys of every route that has a component, walking the tree as the map does.
+function keysWithComponent(routes: RouteRecordRaw[], parent = ''): string[] {
+  return routes.flatMap((route) => {
+    const fullPath = joinPath(parent, route.path);
+    const own = route.component !== undefined ? [routeKey(route, fullPath)] : [];
+    return [...own, ...keysWithComponent(route.children ?? [], fullPath)];
+  });
+}
+
+function projection(record: RouteRecordNormalized) {
+  return {
+    name: record.name,
+    path: record.path,
+    meta: record.meta,
+    props: record.props,
+    redirect: record.redirect,
+    children: record.children.map((child) => child.path),
+  };
+}
+
+async function viewOf(record: RouteRecordNormalized | undefined): Promise<unknown> {
+  const load = record?.components?.default as () => Promise<{ default: unknown }>;
+  return (await load()).default;
+}
+
+describe('gaudiumRoutes on the upstream router', () => {
+  let app: RouteRecordNormalized[];
+
+  beforeEach(async () => {
+    const { default: router } = await import('~/router');
+    app = router.getRoutes();
+  });
+
+  it('keeps the name, path, meta, props, redirect and children of every upstream route', () => {
+    const plain = createRouter({ history: createMemoryHistory(), routes: upstream.routes }).getRoutes();
+
+    expect(upstream.routes.length).toBeGreaterThan(0);
+    expect(app.map(projection)).toEqual(plain.map(projection));
+  });
+
+  it('renders the Gaudium pipeline wrapper and page on the pipeline routes', async () => {
+    const wrapper = app.find((r) => r.path === '/repos/:repoId/pipeline/:pipelineId');
+    const page = app.find((r) => r.name === 'repo-pipeline');
+
+    expect(await viewOf(wrapper)).toBe('gaudium pipeline wrapper');
+    expect(await viewOf(page)).toBe('gaudium pipeline page');
+  });
+
+  it('lists the routes that still have no Gaudium view', () => {
+    const pending = keysWithComponent(upstream.routes).filter((key) => !(key in GAUDIUM_VIEWS));
+
+    expect(pending).toEqual(PENDING);
+  });
+
+  it('has no entry that matches no upstream route', () => {
+    const keys = keysWithComponent(upstream.routes);
+
+    expect(Object.keys(GAUDIUM_VIEWS).filter((key) => !keys.includes(key))).toEqual([]);
+  });
+});
+
+describe('gaudiumRoutes', () => {
+  const upstreamView = async () => 'upstream';
+  const props = (route: { params: { branch?: string } }) => ({ branch: route.params.branch });
+  const tree = (): RouteRecordRaw[] => [
+    {
+      path: '/things',
+      component: upstreamView,
+      meta: { authentication: 'required' },
+      children: [
+        { path: '', name: 'things', component: upstreamView, props },
+        { path: 'old', name: 'things-old', redirect: { name: 'things' } },
+        { path: ':id', component: upstreamView, props: true },
+      ],
+    },
+  ];
+
+  it('swaps components by route name and by full path, leaving the others alone', async () => {
+    const [root] = gaudiumRoutes(tree(), {
+      things: async () => 'gaudium list',
+      '/things/:id': async () => 'gaudium item',
+    });
+    const [list, old, item] = root.children ?? [];
+
+    expect(root.component).toBe(upstreamView);
+    expect(root.meta).toEqual({ authentication: 'required' });
+    expect(await (list.component as () => Promise<unknown>)()).toBe('gaudium list');
+    expect(list.props).toBe(props);
+    expect(old).toEqual({ path: 'old', name: 'things-old', redirect: { name: 'things' } });
+    expect(await (item.component as () => Promise<unknown>)()).toBe('gaudium item');
+    expect(item.props).toBe(true);
+  });
+
+  it('does not give a component to a route that has none', () => {
+    const [root] = gaudiumRoutes(tree(), { 'things-old': async () => 'gaudium' });
+
+    expect(root.children?.[1].component).toBeUndefined();
+  });
+});
+
+describe('a Gaudium view that fails to load', () => {
+  const reload = vi.fn();
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    reload.mockReset();
+    vi.stubGlobal('location', { ...window.location, reload });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function load(view: () => Promise<unknown>) {
+    const [route] = gaudiumRoutes([{ path: '/x', name: 'x', component: async () => 'upstream' }], { x: view });
+    return route.component as () => Promise<unknown>;
+  }
+
+  it('is tried once more and then renders', async () => {
+    const view = vi.fn<() => Promise<unknown>>().mockRejectedValueOnce(new Error('chunk')).mockResolvedValue('view');
+
+    expect(await load(view)()).toBe('view');
+    expect(view).toHaveBeenCalledTimes(2);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('reloads the page once after the second failure', async () => {
+    const view = vi.fn<() => Promise<unknown>>().mockRejectedValue(new Error('chunk'));
+
+    await expect(load(view)()).rejects.toThrow('chunk');
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    await expect(load(view)()).rejects.toThrow('chunk');
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
