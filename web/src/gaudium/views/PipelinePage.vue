@@ -1,6 +1,6 @@
 <template>
   <div ref="rootEl" class="g-page">
-    <PipelineSummary :pipeline="pipeline" :eta="eta" />
+    <PipelineSummary :pipeline="pipeline" :eta="eta" :reused="reused" />
 
     <SpecialStates v-if="special" :pipeline="pipeline" />
 
@@ -33,6 +33,7 @@
           :pipeline="pipeline"
           :history-of="historyOf"
           :selected="openStep?.step.pid"
+          :reused="reused"
           @select="openDrawer"
         />
 
@@ -41,39 +42,56 @@
             <DependencyGraph :graph="workflowGraph" :selected="workflowName" @select="selectWorkflow" />
           </div>
 
-          <div v-if="variant" ref="stepsEl" class="g-page__steps" :data-workflow="variant.pid">
+          <div v-if="variant" ref="stepsEl" class="g-page__steps" :data-workflow="workflowKey(variant)">
             <div class="g-page__steps-head">
               <h3 class="g-page__steps-title">{{ variant.name }}</h3>
               <div v-if="variants.length > 1" class="g-page__seg" role="group" :aria-label="variant.name">
                 <button
                   v-for="item in variants"
-                  :key="item.pid"
+                  :key="workflowKey(item)"
                   type="button"
                   class="g-page__seg-button"
-                  :aria-pressed="item.pid === variant.pid ? 'true' : 'false'"
-                  :data-variant="item.pid"
-                  @click="variantPid = item.pid"
+                  :aria-pressed="workflowKey(item) === workflowKey(variant) ? 'true' : 'false'"
+                  :data-variant="workflowKey(item)"
+                  :title="
+                    item.reusedFrom !== undefined
+                      ? $t('gaudium.pipeline.reused', { number: item.reusedFrom })
+                      : undefined
+                  "
+                  @click="variantKey = workflowKey(item)"
                 >
                   {{ axis(item) }}
+                  <span v-if="item.reusedFrom !== undefined" class="g-page__seg-note">{{
+                    $t('gaudium.pipeline.reused_short', { number: item.reusedFrom })
+                  }}</span>
                 </button>
               </div>
             </div>
+            <p v-if="variant.reusedFrom !== undefined" class="g-page__steps-reused" data-workflow-reused>
+              {{ $t('gaudium.pipeline.reused', { number: variant.reusedFrom }) }}
+              <router-link
+                class="g-page__steps-link"
+                :to="{ name: 'repo-pipeline', params: { pipelineId: `${variant.reusedFrom}`, stepId: '' } }"
+              >
+                {{ $t('gaudium.pipeline.reused_open', { number: variant.reusedFrom }) }}
+              </router-link>
+            </p>
             <p v-if="variant.error" class="g-page__steps-reason" data-workflow-reason>{{ variant.error }}</p>
 
             <DependencyGraph
               v-if="view === 'graph'"
               :graph="stepGraph!"
-              :history-of="historyOf"
-              :selected="openStep?.workflow.pid === variant.pid ? openStep.step.name : undefined"
-              @select="(node) => openDrawer(node.pid)"
+              :history-of="variantHistory"
+              :selected="openStepOfVariant?.name"
+              @select="(node) => selectStep(node.pid)"
             />
             <TimelineView
               v-else
-              :pipeline="pipeline"
+              :pipeline="timelinePipeline"
               :workflow="variant"
-              :history-of="historyOf"
-              :selected="openStep?.step.pid"
-              @select="openDrawer"
+              :history-of="variantHistory"
+              :selected="openStepOfVariant?.pid"
+              @select="selectStep"
             />
           </div>
         </template>
@@ -103,8 +121,9 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { requiredInject } from '~/compositions/useInjectProvide';
+import useReusedWorkflows from '~/compositions/useReusedWorkflows';
 import { useWPTitle } from '~/compositions/useWPTitle';
-import type { PipelineWorkflow } from '~/lib/api/types';
+import type { Pipeline, PipelineWorkflow } from '~/lib/api/types';
 
 import CriticalPathBar from '../components/CriticalPathBar.vue';
 import DependencyGraph from '../components/DependencyGraph.vue';
@@ -118,8 +137,8 @@ import { usePipelineHistory } from '../composables/usePipelineHistory';
 import { criticalPath } from '../lib/critical-path';
 import { estimateFinish } from '../lib/estimate';
 import { buildStepGraph, buildWorkflowGraph } from '../lib/graph';
-import type { GraphNode, GStep } from '../lib/model';
-import { historyKey } from '../lib/model';
+import type { GraphNode, GStep, GWorkflow } from '../lib/model';
+import { historyKey, workflowKey } from '../lib/model';
 import { specialState } from '../lib/special-state';
 import { indexStepBlocks } from '../lib/yaml-block';
 import type { PipelineView } from '../prefs';
@@ -168,6 +187,18 @@ const eta = computed(() =>
 
 const workflows = computed(() => [...(pipeline.value.workflows ?? [])].sort((a, b) => a.pid - b.pid));
 
+// A partial restart takes the workflows that passed from the pipelines before it. They join the
+// graph, the list and the summary; the critical path, the estimate and the drawer stay with the
+// workflows that ran here.
+const reused = useReusedWorkflows(
+  computed(() => repo.value.id),
+  computed(() => pipeline.value),
+);
+const candidates = computed<GWorkflow[]>(() => [
+  ...workflows.value,
+  ...reused.value.map(({ workflow, pipelineNumber }) => ({ ...workflow, reusedFrom: pipelineNumber })),
+]);
+
 function historyOf(node: GraphNode) {
   const step = node.ref as GStep;
   const workflow = workflows.value.find((w) => w.pid === step.ppid);
@@ -175,7 +206,7 @@ function historyOf(node: GraphNode) {
 }
 
 // The workflow that opens: the first that failed, else one that is running, else the first.
-function pick(list: PipelineWorkflow[]): PipelineWorkflow | undefined {
+function pick<W extends PipelineWorkflow>(list: W[]): W | undefined {
   return (
     list.find((w) => w.state === 'failure' || w.state === 'error') ??
     list.find((w) => w.state === 'running' || w.state === 'started') ??
@@ -184,16 +215,40 @@ function pick(list: PipelineWorkflow[]): PipelineWorkflow | undefined {
 }
 
 const chosenName = ref<string>();
-const variantPid = ref<number>();
-const workflowGraph = computed(() => buildWorkflowGraph(pipeline.value));
+// Variants are told apart by workflowKey: a reused one can have the pid of one that ran here.
+const variantKey = ref<string>();
+const workflowGraph = computed(() => buildWorkflowGraph(pipeline.value, reused.value));
 const workflowName = computed(() =>
-  chosenName.value && workflows.value.some((w) => w.name === chosenName.value)
+  chosenName.value && candidates.value.some((w) => w.name === chosenName.value)
     ? chosenName.value
-    : pick(workflows.value)?.name,
+    : (pick(workflows.value) ?? pick(candidates.value))?.name,
 );
-const variants = computed(() => workflows.value.filter((w) => w.name === workflowName.value));
-const variant = computed(() => variants.value.find((w) => w.pid === variantPid.value) ?? pick(variants.value));
+// The variants that ran come first, so a mixed matrix opens on one of them.
+const variants = computed(() => candidates.value.filter((w) => w.name === workflowName.value));
+const variant = computed(() => variants.value.find((w) => workflowKey(w) === variantKey.value) ?? pick(variants.value));
 const stepGraph = computed(() => (variant.value ? buildStepGraph(variant.value, yaml.value) : undefined));
+
+function variantHistory(node: GraphNode) {
+  return variant.value && stats.value?.get(historyKey(variant.value, node.ref as GStep));
+}
+
+// A reused workflow has its times in the pipeline it ran in, so its timeline spans only itself.
+const timelinePipeline = computed<Pipeline>(() => {
+  const shown = variant.value;
+  if (shown?.reusedFrom === undefined) return pipeline.value;
+  const started = shown.started ?? 0;
+  return { ...pipeline.value, created: started, started, finished: shown.finished ?? 0, workflows: [shown] };
+});
+
+// A step of a reused workflow opens in the pipeline it ran in; the drawer only holds steps of this one.
+async function selectStep(pid: number) {
+  const from = variant.value?.reusedFrom;
+  if (from === undefined) {
+    await openDrawer(pid);
+    return;
+  }
+  await router.push({ name: 'repo-pipeline', params: { pipelineId: `${from}`, stepId: `${pid}` } });
+}
 
 function selectWorkflow(node: GraphNode) {
   chosenName.value = node.id;
@@ -232,6 +287,13 @@ const openStep = computed(() => {
   return undefined;
 });
 
+// The open step, when it belongs to the variant on screen.
+const openStepOfVariant = computed(() =>
+  openStep.value && variant.value?.reusedFrom === undefined && openStep.value.workflow.pid === variant.value?.pid
+    ? openStep.value.step
+    : undefined,
+);
+
 watch(
   () => [stepId, pipeline.value.workflows] as const,
   async ([id, loaded]) => {
@@ -246,7 +308,7 @@ watch(
   (open) => {
     if (!open) return;
     chosenName.value = open.workflow.name;
-    variantPid.value = open.workflow.pid;
+    variantKey.value = workflowKey(open.workflow);
   },
   { immediate: true },
 );
@@ -385,6 +447,36 @@ async function closeDrawer() {
   margin: -4px 0 12px;
   color: var(--g-text-2);
   font-size: 13px;
+}
+
+.g-page__seg-note {
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.g-page__steps-reused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: -4px 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--g-border-2);
+  border-radius: var(--g-radius-sm);
+  background: var(--g-surface-2);
+  color: var(--g-text-2);
+  font-size: 13px;
+}
+
+.g-page__steps-link {
+  color: var(--g-text);
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.g-page__steps-link:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
 }
 
 .g-page__scrim {

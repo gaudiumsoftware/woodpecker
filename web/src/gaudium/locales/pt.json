@@ -8,6 +8,7 @@
       "variants_short": "×{count}",
       "reused": "Passou em #{number} e não rodou de novo",
       "reused_short": "em #{number}",
+      "reused_open": "Abrir o #{number}",
       "parallel": "em paralelo",
       "detached": "Services e steps em segundo plano",
       "show_all": "Mostrar todos (mais {count})",
