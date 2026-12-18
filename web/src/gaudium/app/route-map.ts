@@ -51,6 +51,7 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   'org-settings-secrets': async (): Promise<unknown> => import('../views/org/OrgSecretsView.vue'),
   'org-settings-registries': async (): Promise<unknown> => import('../views/org/OrgRegistriesView.vue'),
   'org-settings-agents': async (): Promise<unknown> => import('../views/org/OrgAgentsView.vue'),
+  '/user': async (): Promise<unknown> => import('../views/user/UserLayout.vue'),
 };
 
 const RELOADED = 'gaudium:chunk-reload';

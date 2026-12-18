@@ -54,6 +54,7 @@ vi.mock('../views/org/OrgSettingsLayout.vue', () => ({ default: 'gaudium org set
 vi.mock('../views/org/OrgSecretsView.vue', () => ({ default: 'gaudium org secrets' }));
 vi.mock('../views/org/OrgRegistriesView.vue', () => ({ default: 'gaudium org registries' }));
 vi.mock('../views/org/OrgAgentsView.vue', () => ({ default: 'gaudium org agents' }));
+vi.mock('../views/user/UserLayout.vue', () => ({ default: 'gaudium user layout' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
@@ -62,7 +63,6 @@ const PENDING = [
   '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
   '/org/:orgName/:pathMatch(.*)*',
   '/admin/forges',
-  '/user',
   'user',
   'user-secrets',
   'user-registries',
@@ -209,6 +209,20 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('org-settings-secrets'))).toBe('gaudium org secrets');
     expect(await viewOf(byName('org-settings-registries'))).toBe('gaudium org registries');
     expect(await viewOf(byName('org-settings-agents'))).toBe('gaudium org agents');
+  });
+
+  it('renders the Gaudium account frame, which requires a session', async () => {
+    const layout = app.find((r) => r.path === '/user' && r.name === undefined);
+
+    expect(await viewOf(layout)).toBe('gaudium user layout');
+    expect(layout?.meta).toEqual({ authentication: 'required' });
+    expect(layout?.children.map((child) => child.name)).toEqual([
+      'user',
+      'user-secrets',
+      'user-registries',
+      'user-cli-and-api',
+      'user-agents',
+    ]);
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {
