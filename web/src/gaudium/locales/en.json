@@ -66,7 +66,9 @@
       }
     },
     "ui": {
-      "close": "Close"
+      "close": "Close",
+      "loading": "Loading…",
+      "none": "—"
     }
   }
 }

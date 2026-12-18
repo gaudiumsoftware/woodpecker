@@ -6,3 +6,16 @@ export interface TabItem {
   count?: number;
   countTone?: 'bad';
 }
+
+export interface TableColumn {
+  key: string;
+  label: string;
+  align?: 'right';
+  width?: string;
+}
+
+export interface SegmentOption {
+  value: string;
+  label: string;
+  count?: number;
+}
