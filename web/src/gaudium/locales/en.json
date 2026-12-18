@@ -168,7 +168,31 @@
       }
     },
     "home": {
-      "last_10": "Last 10 pipelines"
+      "last_10": "Last 10 pipelines",
+      "description": "{count} active repositories you follow",
+      "refresh": "Refresh from forge",
+      "recent": "Recently visited",
+      "all": "All repositories",
+      "all_desc": "sorted by last pipeline",
+      "search": "Search repository",
+      "filter": {
+        "label": "Filter repositories",
+        "all": "All",
+        "failing": "Failing",
+        "running": "Running"
+      },
+      "columns": {
+        "status": "Status",
+        "repo": "Repository",
+        "last": "Last pipeline",
+        "last_10": "Last 10",
+        "median": "Median",
+        "age": "When"
+      },
+      "empty": {
+        "title": "No active repositories yet",
+        "description": "Enable a forge repository to run its pipelines here."
+      }
     }
   }
 }

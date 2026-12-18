@@ -21,12 +21,12 @@ vi.mock('./route-map', async (importOriginal) => {
 // Each Gaudium view is replaced by a marker module that says which one it is.
 vi.mock('../views/PipelineWrapper.vue', () => ({ default: 'gaudium pipeline wrapper' }));
 vi.mock('../views/PipelinePage.vue', () => ({ default: 'gaudium pipeline page' }));
+vi.mock('../views/home/HomeView.vue', () => ({ default: 'gaudium home' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
-  'repos',
   'repo-add',
   '/repos/:repoId',
   'repo',
@@ -126,6 +126,12 @@ describe('gaudiumRoutes on the upstream router', () => {
 
     expect(await viewOf(wrapper)).toBe('gaudium pipeline wrapper');
     expect(await viewOf(page)).toBe('gaudium pipeline page');
+  });
+
+  it('renders the Gaudium home and entry screens', async () => {
+    const byName = (name: string) => app.find((r) => r.name === name);
+
+    expect(await viewOf(byName('repos'))).toBe('gaudium home');
   });
 
   it('lists the routes that still have no Gaudium view', () => {

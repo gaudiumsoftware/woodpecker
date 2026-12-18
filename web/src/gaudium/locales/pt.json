@@ -168,7 +168,31 @@
       }
     },
     "home": {
-      "last_10": "Últimos 10 pipelines"
+      "last_10": "Últimos 10 pipelines",
+      "description": "{count} repositórios ativos que você acompanha",
+      "refresh": "Atualizar da forja",
+      "recent": "Visitados recentemente",
+      "all": "Todos os repositórios",
+      "all_desc": "ordenados pelo último pipeline",
+      "search": "Buscar repositório",
+      "filter": {
+        "label": "Filtrar repositórios",
+        "all": "Todos",
+        "failing": "Falhando",
+        "running": "Rodando"
+      },
+      "columns": {
+        "status": "Estado",
+        "repo": "Repositório",
+        "last": "Último pipeline",
+        "last_10": "Últimos 10",
+        "median": "Mediana",
+        "age": "Quando"
+      },
+      "empty": {
+        "title": "Nenhum repositório ativo ainda",
+        "description": "Ative um repositório da forja para rodar os pipelines dele aqui."
+      }
     }
   }
 }

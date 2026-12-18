@@ -9,6 +9,7 @@ type Loader = () => Promise<unknown>;
 export const GAUDIUM_VIEWS: Record<string, Loader> = {
   '/repos/:repoId/pipeline/:pipelineId': async (): Promise<unknown> => import('../views/PipelineWrapper.vue'),
   'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
+  repos: async (): Promise<unknown> => import('../views/home/HomeView.vue'),
 };
 
 const RELOADED = 'gaudium:chunk-reload';
