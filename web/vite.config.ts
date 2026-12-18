@@ -66,7 +66,10 @@ export default defineConfig({
   plugins: [
     vue(),
     VueI18nPlugin({
-      include: path.resolve(import.meta.dirname, 'src/assets/locales/**'),
+      include: [
+        path.resolve(import.meta.dirname, 'src/assets/locales/**'),
+        path.resolve(import.meta.dirname, 'src/gaudium/locales/**'),
+      ],
     }),
     (() => {
       const virtualModuleId = 'virtual:vue-i18n-supported-locales';
