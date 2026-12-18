@@ -1,0 +1,69 @@
+# Imagem do servidor da Gaudium, publicada no ghcr a cada push na branch gaudium.
+#
+# O Woodpecker da Gaudium lê este arquivo no lugar da pasta .woodpecker/ do upstream
+# (campo "arquivo de configuração" nas opções do repositório), então os pipelines do
+# upstream não rodam aqui. Registro: G-006 em .gaudium/README.md.
+#
+# Os passos são os do .woodpecker/docker.yaml do upstream, só para linux/amd64: a
+# interface é compilada e embutida no binário, que o xgo compila estático e com sqlite.
+# Só o servidor muda; os agentes continuam na imagem oficial.
+#
+# Tags: `gaudium` acompanha o último push; `gaudium-<sha>` fica fixa, para o deploy
+# apontar para uma versão conhecida e voltar atrás trocando a tag.
+
+variables:
+  - &golang_image 'docker.io/golang:1.27'
+  - &node_image 'docker.io/node:26-alpine'
+  - &xgo_image 'docker.io/techknowlogick/xgo:go-1.27.x'
+  - &buildx_plugin 'woodpeckerci/plugin-docker-buildx:6.1.2'
+
+when:
+  - event: [push, manual]
+    branch: gaudium
+
+steps:
+  vendor:
+    image: *golang_image
+    commands:
+      - go mod vendor
+
+  build-web:
+    image: *node_image
+    directory: web/
+    commands:
+      - npx get-pnpm
+      - export PNPM_HOME='/root/.local/share/pnpm'
+      - export PATH="$PNPM_HOME/bin:$PATH"
+      - pnpm install --frozen-lockfile
+      - pnpm build
+
+  cross-compile-server:
+    depends_on: [vendor, build-web]
+    image: *xgo_image
+    commands:
+      - make cross-compile-server
+    environment:
+      PLATFORMS: 'linux|amd64'
+      SQLITE_ENABLED: 'true'
+      TAGS: 'netgo'
+
+  publish-server:
+    depends_on: [cross-compile-server]
+    image: *buildx_plugin
+    settings:
+      registry: ghcr.io
+      username:
+        from_secret: ghcr_user
+      password:
+        from_secret: ghcr_token
+      logins:
+        - registry: https://index.docker.io/v1/
+          username:
+            from_secret: dockerhub_user
+          password:
+            from_secret: dockerhub_token
+      repo: ghcr.io/gaudiumsoftware/woodpecker-server
+      dockerfile: docker/Dockerfile.server.multiarch.rootless
+      platforms: linux/amd64
+      provenance: false
+      tags: [gaudium, 'gaudium-${CI_COMMIT_SHA:0:10}']
