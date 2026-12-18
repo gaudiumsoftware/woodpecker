@@ -20,6 +20,7 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   'repo-settings-registries': async (): Promise<unknown> => import('../views/repo-settings/RegistriesView.vue'),
   'repo-settings-crons': async (): Promise<unknown> => import('../views/repo-settings/CronsView.vue'),
   'repo-settings-badge': async (): Promise<unknown> => import('../views/repo-settings/BadgeView.vue'),
+  'repo-settings-extensions': async (): Promise<unknown> => import('../views/repo-settings/ExtensionsView.vue'),
   '/repos/:repoId/pipeline/:pipelineId': async (): Promise<unknown> => import('../views/PipelineWrapper.vue'),
   'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
   'repo-pipeline-config': async (): Promise<unknown> => import('../views/pipeline/PipelineConfigView.vue'),
