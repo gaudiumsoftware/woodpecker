@@ -240,6 +240,13 @@
           "ratio": "Failed {failures} of {runs} runs",
           "empty": "No step failed in the last 20 pipelines."
         }
+      },
+      "list": {
+        "number": "No.",
+        "commit": "Commit",
+        "workflows": "Workflows",
+        "duration": "Duration",
+        "age": "When"
       }
     }
   }

@@ -240,6 +240,13 @@
           "ratio": "Falhou {failures} de {runs} execuções",
           "empty": "Nenhum step falhou nos últimos 20 pipelines."
         }
+      },
+      "list": {
+        "number": "Nº",
+        "commit": "Commit",
+        "workflows": "Workflows",
+        "duration": "Duração",
+        "age": "Quando"
       }
     }
   }
