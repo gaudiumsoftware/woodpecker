@@ -264,6 +264,24 @@ export function partialRestartPipeline(): Pipeline {
   );
 }
 
+// #43 once it finished: `unit` passed at 2100 and `integration` ran after it, until 2200.
+export function finishedPartialRestartPipeline(): Pipeline {
+  const pipeline = partialRestartPipeline();
+  const finish = (workflow: PipelineWorkflow, started: number, finished: number) => {
+    workflow.state = 'success';
+    workflow.started = started;
+    workflow.finished = finished;
+    const last = workflow.children![workflow.children!.length - 1];
+    last.state = 'success';
+    last.started ??= started;
+    last.finished = finished;
+  };
+  const byName = (name: string) => pipeline.workflows!.find((w) => w.name === name)!;
+  finish(byName('unit'), 2010, 2100);
+  finish(byName('integration'), 2100, 2200);
+  return { ...pipeline, status: 'success', finished: 2200, updated: 2200 };
+}
+
 export const RUNNING_NOW = 1230;
 
 // Seen at RUNNING_NOW: `unit` and `test` SHARD=5 are running, `integration` waits.

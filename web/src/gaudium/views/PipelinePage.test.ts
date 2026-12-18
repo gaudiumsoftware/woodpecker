@@ -15,12 +15,13 @@ import {
   blockedPipeline,
   errorPipeline,
   failedPipeline,
+  finishedPartialRestartPipeline,
   finishedPipeline,
   partialRestartPipeline,
   runningPipeline,
 } from '../lib/fixtures';
 import { buildStats } from '../lib/history-stats';
-import type { HistoryStats, WorkflowGraph } from '../lib/model';
+import type { CriticalPath, HistoryStats, WorkflowGraph } from '../lib/model';
 import gaudiumEn from '../locales/en.json';
 import { useGaudiumPrefs } from '../prefs';
 import PipelinePage from './PipelinePage.vue';
@@ -439,28 +440,60 @@ describe('pipelinePage', () => {
       expect(count.length).toBeGreaterThan(0);
     });
 
-    it('keeps the critical path and the estimate of the workflows that ran', async () => {
+    // Mounts the same pipeline twice: once with #41 loaded, once with #41 gone.
+    async function withAndWithoutReused(value: Pipeline) {
+      const withReused = mountPage(value);
+      await flushPromises();
+      getPipeline.mockRejectedValue(new Error('gone'));
+      const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const without = mountPage(structuredClone(value));
+      await flushPromises();
+      errorLog.mockRestore();
+      expect(withReused.findAll('.g-block--reused').length).toBeGreaterThan(0);
+      expect(without.findAll('.g-block--reused')).toHaveLength(0);
+      return { withReused, without };
+    }
+
+    it('keeps the estimate of the workflows that ran', async () => {
       vi.useFakeTimers({ now: 2060 * 1000, toFake: ['Date'] });
       try {
         stats.value = buildStats([finishedPipeline()]);
-        const withReused = await mountRestart();
-        getPipeline.mockRejectedValue(new Error('gone'));
-        const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        const without = await mountRestart();
-        errorLog.mockRestore();
+        const { withReused, without } = await withAndWithoutReused(partialRestartPipeline());
 
-        expect(withReused.findAll('.g-block--reused').length).toBeGreaterThan(0);
-        expect(without.findAll('.g-block--reused')).toHaveLength(0);
-        expect(withReused.getComponent(CriticalPathBar).props('path')).toEqual(
-          without.getComponent(CriticalPathBar).props('path'),
-        );
+        expect(withReused.getComponent(PipelineSummary).props('eta')).toBeDefined();
         expect(withReused.getComponent(PipelineSummary).props('eta')).toBe(
           without.getComponent(PipelineSummary).props('eta'),
         );
-        expect(withReused.getComponent(PipelineSummary).props('eta')).toBeDefined();
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    it('keeps the critical path of the workflows that ran once the restart finished', async () => {
+      stats.value = buildStats([finishedPipeline()]);
+      // Pids restart at 1 in every pipeline, and the path stops at a pid it has seen. Moving the
+      // pids of #41 away from those of #43 keeps a path that wrongly walks into #41 from stopping.
+      getPipeline.mockImplementation(async () => {
+        const earlier = failedPipeline();
+        for (const workflow of earlier.workflows!) {
+          workflow.pid += 100;
+          for (const step of workflow.children!) {
+            step.pid += 100;
+            step.ppid += 100;
+          }
+        }
+        return earlier;
+      });
+      const { withReused, without } = await withAndWithoutReused(finishedPartialRestartPipeline());
+      const path = withReused.getComponent(CriticalPathBar).props('path') as CriticalPath | undefined;
+
+      expect(path).toBeDefined();
+      expect(path).toEqual(without.getComponent(CriticalPathBar).props('path'));
+      const steps = path!.segments
+        .filter((segment) => segment.kind === 'step')
+        .map((segment) => `${segment.workflow}/${segment.label}`);
+      // build passed in #41 and is not on this pipeline's path.
+      expect(steps).toEqual(['unit/clone', 'unit/unit', 'integration/clone']);
     });
 
     it('opens with the workflows it has when #41 cannot be loaded', async () => {
