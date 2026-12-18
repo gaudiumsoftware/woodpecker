@@ -6,7 +6,8 @@
       "parallel": "in parallel",
       "detached": "Services and detached steps",
       "show_all": "Show all ({count} more)",
-      "graph": "Dependency graph"
+      "graph": "Dependency graph",
+      "list": "Workflows and steps"
     }
   }
 }

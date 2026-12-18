@@ -6,7 +6,8 @@
       "parallel": "em paralelo",
       "detached": "Services e steps em segundo plano",
       "show_all": "Mostrar todos (mais {count})",
-      "graph": "Grafo de dependências"
+      "graph": "Grafo de dependências",
+      "list": "Workflows e steps"
     }
   }
 }
