@@ -220,6 +220,50 @@ export function failedPipeline(): Pipeline {
   return buildPipeline({ number: 41, status: 'failure', finished: 1260, updated: 1260 }, specs);
 }
 
+// #43 reruns only what did not pass in #41 (failedPipeline): `unit` runs again, `test` SHARD=3
+// passed, `integration` waits on both. The rest passed in #41 and is reused; the pids start
+// over at 1, so they repeat the ones of #41.
+export function partialRestartPipeline(): Pipeline {
+  return buildPipeline(
+    {
+      number: 43,
+      parent: 41,
+      partial_restart: true,
+      status: 'running',
+      created: 2000,
+      started: 2010,
+      finished: 0,
+      updated: 2050,
+    },
+    [
+      {
+        name: 'unit',
+        state: 'running',
+        depends_on: ['build'],
+        started: 2010,
+        steps: [
+          { name: 'clone', started: 2010, finished: 2015 },
+          { name: 'unit', state: 'running', started: 2015 },
+        ],
+      },
+      {
+        name: 'test',
+        environ: { SHARD: '3' },
+        depends_on: ['build'],
+        started: 2010,
+        finished: 2040,
+        steps: [{ name: 'run', started: 2010, finished: 2040 }],
+      },
+      {
+        name: 'integration',
+        state: 'pending',
+        depends_on: ['unit', 'test'],
+        steps: [{ name: 'clone', state: 'pending' }],
+      },
+    ],
+  );
+}
+
 export const RUNNING_NOW = 1230;
 
 // Seen at RUNNING_NOW: `unit` and `test` SHARD=5 are running, `integration` waits.

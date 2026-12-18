@@ -1,7 +1,17 @@
 import type { Pipeline, PipelineWorkflow } from '~/lib/api/types';
 import { StepType } from '~/lib/api/types';
+import type { ReusedWorkflow } from '~/lib/pipeline';
 
-import type { GraphEdge, GraphNode, GStep, ParallelGroup, StepGraph, StepYamlIndex, WorkflowGraph } from './model';
+import type {
+  GraphEdge,
+  GraphNode,
+  GStep,
+  GWorkflow,
+  ParallelGroup,
+  StepGraph,
+  StepYamlIndex,
+  WorkflowGraph,
+} from './model';
 import { aggregateStatus, isStarted, stepDeps } from './model';
 import { stepBlock } from './yaml-block';
 
@@ -17,10 +27,13 @@ function edgesFrom(deps: Map<string, string[]>, known: Set<string>): GraphEdge[]
   return edges;
 }
 
-function workflowNode(variants: PipelineWorkflow[]): GraphNode {
+function workflowNode(variants: GWorkflow[]): GraphNode {
   const [first] = variants;
-  const started = variants.filter(isStarted).map((w) => w.started ?? 0);
-  const finished = variants.map((w) => w.finished ?? 0);
+  // Times from another pipeline would stretch the block, so a block that ran is timed by its run.
+  const ran = variants.filter((w) => w.reusedFrom === undefined);
+  const timed = ran.length > 0 ? ran : variants;
+  const started = timed.filter(isStarted).map((w) => w.started ?? 0);
+  const finished = timed.map((w) => w.finished ?? 0);
   return {
     id: first.name,
     label: first.name,
@@ -30,13 +43,22 @@ function workflowNode(variants: PipelineWorkflow[]): GraphNode {
     pid: first.pid,
     variants: variants.length > 1 || Object.keys(first.environ ?? {}).length > 0 ? variants : undefined,
     ref: first,
+    ...(ran.length === 0 ? { reusedFrom: first.reusedFrom } : {}),
   };
 }
 
-// One node per workflow; the variants of a matrix (same name, non-empty environ) share one node.
-export function buildWorkflowGraph(pipeline: Pipeline): WorkflowGraph {
-  const groups = new Map<string, PipelineWorkflow[]>();
-  for (const workflow of [...(pipeline.workflows ?? [])].sort(byPid)) {
+/*
+ * One node per workflow; the variants of a matrix (same name, non-empty environ) share one node.
+ * A partial restart only holds the workflows it ran again: the ones it reused join after them,
+ * so the edges to them show.
+ */
+export function buildWorkflowGraph(pipeline: Pipeline, reused: ReusedWorkflow[] = []): WorkflowGraph {
+  const taken: GWorkflow[] = reused.map(({ workflow, pipelineNumber }) => ({
+    ...workflow,
+    reusedFrom: pipelineNumber,
+  }));
+  const groups = new Map<string, GWorkflow[]>();
+  for (const workflow of [...[...(pipeline.workflows ?? [])].sort(byPid), ...taken]) {
     groups.set(workflow.name, [...(groups.get(workflow.name) ?? []), workflow]);
   }
 

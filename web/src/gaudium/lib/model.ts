@@ -3,6 +3,9 @@ import type { PipelineStatus, PipelineStep, PipelineWorkflow } from '~/lib/api/t
 // The server sends `depends_on` for steps (server/model/step.go), but the upstream type does not declare it.
 export type GStep = PipelineStep & { depends_on?: string[] };
 
+// A workflow of a partial restart that did not run again: it comes from the pipeline that passed it.
+export type GWorkflow = PipelineWorkflow & { reusedFrom?: number };
+
 export interface GraphNode {
   id: string;
   label: string;
@@ -10,8 +13,15 @@ export interface GraphNode {
   started?: number;
   finished?: number;
   pid: number;
-  variants?: PipelineWorkflow[];
-  ref: PipelineWorkflow | GStep;
+  variants?: GWorkflow[];
+  ref: GWorkflow | GStep;
+  // Set when every variant of the node was reused: the number of the pipeline it passed in.
+  reusedFrom?: number;
+}
+
+// Pids restart at 1 in every pipeline, so a reused workflow is told apart by its pipeline too.
+export function workflowKey(workflow: GWorkflow): string {
+  return workflow.reusedFrom === undefined ? `${workflow.pid}` : `${workflow.reusedFrom}:${workflow.pid}`;
 }
 
 export interface GraphEdge {

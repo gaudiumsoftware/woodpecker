@@ -3,10 +3,19 @@ import { describe, expect, it } from 'vitest';
 
 import type { PipelineWorkflow } from '~/lib/api/types';
 import { StepType } from '~/lib/api/types';
+import { reusedWorkflows } from '~/lib/pipeline';
 
-import { buildPipeline, errorPipeline, failedPipeline, finishedPipeline, runningPipeline } from './fixtures';
+import {
+  buildPipeline,
+  errorPipeline,
+  failedPipeline,
+  finishedPipeline,
+  partialRestartPipeline,
+  runningPipeline,
+} from './fixtures';
 import { buildStepGraph, buildWorkflowGraph } from './graph';
 import type { Graph } from './model';
+import { workflowKey } from './model';
 import { indexStepBlocks } from './yaml-block';
 
 const edgeSet = (graph: Graph) => graph.edges.map((e) => `${e.from}->${e.to}`).sort();
@@ -91,6 +100,62 @@ describe('buildWorkflowGraph', () => {
 
   it('returns an empty graph for a pipeline without workflows', () => {
     expect(buildWorkflowGraph(errorPipeline())).toEqual({ nodes: [], edges: [] });
+  });
+});
+
+describe('buildWorkflowGraph with a partial restart', () => {
+  const pipeline = partialRestartPipeline();
+  const reused = reusedWorkflows(pipeline, [failedPipeline()]);
+  const graph = buildWorkflowGraph(pipeline, reused);
+  const node = (id: string) => graph.nodes.find((n) => n.id === id);
+
+  it('adds each reused workflow as a block marked as passed in #41, with the edges to its dependents', () => {
+    expect(graph.nodes.map((n) => n.id).sort()).toEqual(
+      ['lint', 'build', 'audit', 'unit', 'test', 'docs', 'typecheck', 'integration', 'package'].sort(),
+    );
+    expect(node('build')).toMatchObject({ reusedFrom: 41, status: 'success' });
+    expect(node('package')?.reusedFrom).toBe(41);
+    expect(node('unit')?.reusedFrom).toBeUndefined();
+    expect(node('integration')?.reusedFrom).toBeUndefined();
+    expect(edgeSet(graph)).toEqual(
+      [
+        'build->unit',
+        'build->test',
+        'build->docs',
+        'build->typecheck',
+        'unit->integration',
+        'test->integration',
+        'lint->package',
+        'typecheck->package',
+      ].sort(),
+    );
+  });
+
+  it('keeps the rerun variant and the reused variants of a matrix in one block, timed by the run', () => {
+    const test = node('test');
+
+    expect(test?.reusedFrom).toBeUndefined();
+    expect(test?.variants?.map((v) => [v.environ?.SHARD, v.reusedFrom])).toEqual([
+      ['3', undefined],
+      ['1', 41],
+      ['2', 41],
+      ['4', 41],
+      ['5', 41],
+    ]);
+    expect(test?.started).toBe(2010);
+    expect(test?.finished).toBe(2040);
+  });
+
+  it('times a block that only has reused variants by the run it passed in', () => {
+    expect(node('build')).toMatchObject({ started: 1010, finished: 1100 });
+  });
+
+  it('tells a reused workflow from a rerun one with the same pid', () => {
+    const lint = reused.find((r) => r.workflow.name === 'lint')!;
+    const unit = pipeline.workflows![0];
+
+    expect(lint.workflow.pid).toBe(unit.pid);
+    expect(workflowKey({ ...lint.workflow, reusedFrom: lint.pipelineNumber })).not.toBe(workflowKey(unit));
   });
 });
 
