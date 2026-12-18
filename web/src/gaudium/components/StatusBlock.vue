@@ -106,7 +106,7 @@ const duration = computed(() => {
 
 const timeText = computed(() => duration.value ?? statusText(node.status));
 
-// Why the API skipped or stopped this node, when it says: shown on hover and read with the label.
+// The error the API sends when it stops a node (failed or canceled): shown on hover and read with the label.
 const reason = computed(() => (node.ref.error ? node.ref.error : undefined));
 
 const share = computed(() =>

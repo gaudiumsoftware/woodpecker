@@ -55,6 +55,24 @@ describe('criticalPathBar', () => {
     });
   });
 
+  it('labels a segment from 8% of the bar up', () => {
+    // 1000 s: 79 s is 7.9% and 80 s is exactly 8%.
+    const path: CriticalPath = {
+      start: 0,
+      end: 1000,
+      segments: [
+        { kind: 'step', label: 'lint', workflow: 'app', pid: 2, start: 0, end: 79 },
+        { kind: 'step', label: 'build', workflow: 'app', pid: 3, start: 79, end: 159 },
+        { kind: 'step', label: 'test', workflow: 'app', pid: 4, start: 159, end: 1000 },
+      ],
+    };
+    const labels = mountBar(path)
+      .findAll('.g-critical__bar > .g-critical__segment')
+      .map((s) => s.find('.g-critical__label').exists());
+
+    expect(labels).toEqual([false, true, true]);
+  });
+
   it('marks the steps that took more than 1.4 times their median with the ratio', () => {
     const path: CriticalPath = {
       start: 0,

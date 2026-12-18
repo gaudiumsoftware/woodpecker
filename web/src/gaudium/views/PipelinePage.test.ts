@@ -114,15 +114,15 @@ describe('pipelinePage', () => {
     ]);
   });
 
-  it('gives the reason a selected workflow was skipped, when the API sends one', async () => {
+  it('gives the error the API sends for the selected workflow', async () => {
     const value = failedPipeline();
-    value.workflows!.find((w) => w.name === 'integration')!.error = 'depends on a failed workflow';
+    value.workflows!.find((w) => w.name === 'unit')!.error = 'agent lost the connection';
     const wrapper = mountPage(value);
+    expect(wrapper.get('[data-workflow-reason]').text()).toBe('agent lost the connection');
+
+    await workflowBlock(wrapper, 'build').trigger('click');
+
     expect(wrapper.find('[data-workflow-reason]').exists()).toBe(false);
-
-    await workflowBlock(wrapper, 'integration').trigger('click');
-
-    expect(wrapper.get('[data-workflow-reason]').text()).toBe('depends on a failed workflow');
   });
 
   it('falls back to the default workflow when the next pipeline lacks the chosen one', async () => {

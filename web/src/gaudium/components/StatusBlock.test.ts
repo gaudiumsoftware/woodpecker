@@ -105,15 +105,15 @@ describe('statusBlock', () => {
     expect(wrapper.attributes('aria-pressed')).toBe('true');
   });
 
-  it('gives the reason the API sends for a skipped block on hover and to assistive technology', () => {
-    const reason = 'depends on a failed workflow';
-    const skipped = mountBlock({
-      node: node('skipped', undefined, undefined, { ref: { name: 'build', error: reason } as GStep }),
+  it('gives the error the API sends for a stopped block on hover and to assistive technology', () => {
+    const reason = 'pull access denied for image golang:9';
+    const stopped = mountBlock({
+      node: node('failure', 1000, 1001, { ref: { name: 'build', error: reason } as GStep }),
     });
 
-    expect(skipped.attributes('title')).toBe(reason);
-    expect(skipped.attributes('aria-label')).toBe(`build, skipped, ${reason}`);
-    expect(mountBlock({ node: node('skipped') }).attributes('title')).toBeUndefined();
+    expect(stopped.attributes('title')).toBe(reason);
+    expect(stopped.attributes('aria-label')).toBe(`build, failure, 00:01, ${reason}`);
+    expect(mountBlock({ node: node('failure', 1000, 1001) }).attributes('title')).toBeUndefined();
   });
 
   it('tells assistive technology the name, the status and the duration', () => {
