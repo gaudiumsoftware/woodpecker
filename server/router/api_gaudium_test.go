@@ -16,6 +16,7 @@ package router
 
 import (
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -94,4 +95,43 @@ func TestRestartFailedNeedsPushPermission(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A user with push gets through the route to the handler with the pipeline loaded, where a
+// blocked pipeline is refused.
+func TestRestartFailedReachesTheHandlerWithThePipeline(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	repo := &model.Repo{ID: 1, UserID: 3, FullName: "acme/app", ForgeID: 1, Visibility: model.VisibilityPublic}
+	writer := &model.User{ID: 2, Login: "alice", ForgeID: 1}
+	owner := &model.User{ID: 3, Login: "acme", ForgeID: 1}
+
+	_store := store_mocks.NewMockStore(t)
+	_store.On("GetRepo", repo.ID).Return(repo, nil)
+	_store.On("PermFind", writer, repo).Return(&model.Perm{Pull: true, Push: true, Synced: time.Now().Unix()}, nil)
+	_store.On("GetPipelineNumber", repo, int64(5)).Return(&model.Pipeline{ID: 50, RepoID: repo.ID, Number: 5, Status: model.StatusBlocked}, nil)
+	_store.On("GetUser", repo.UserID).Return(owner, nil)
+
+	_forge := forge_mocks.NewMockForge(t)
+	manager := manager_mocks.NewMockManager(t)
+	manager.On("ForgeFromRepo", repo).Return(_forge, nil)
+	manager.On("ForgeFromUser", owner).Return(_forge, nil)
+	previous := server.Config.Services.Manager
+	server.Config.Services.Manager = manager
+	t.Cleanup(func() { server.Config.Services.Manager = previous })
+
+	e := gin.New()
+	e.Use(gin.RecoveryWithWriter(io.Discard))
+	e.Use(func(c *gin.Context) {
+		c.Set("store", _store)
+		c.Set("user", writer)
+		c.Next()
+	})
+	apiRoutes(e.Group(""))
+
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/repos/1/pipelines/5/restart-failed", nil))
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.Contains(t, rec.Body.String(), "cannot restart a pipeline with status blocked")
 }
