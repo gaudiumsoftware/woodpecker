@@ -116,3 +116,42 @@ describe('gTabs', () => {
     expect(router.currentRoute.value.name).toBe('repo');
   });
 });
+
+describe('gTabs with the first tab on the parent route', () => {
+  // As in the upstream router: the first tab is the empty child of the repository route, so every
+  // other tab is nested under its parent.
+  const nested = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/repos/:repoId',
+        component: view,
+        children: [
+          { path: '', name: 'repo', component: view },
+          { path: 'branches', name: 'repo-branches', component: view },
+        ],
+      },
+    ],
+  });
+
+  it('keeps an exact tab inactive on the other tabs', async () => {
+    await nested.push('/repos/7/branches');
+    const wrapper = mount(GTabs, {
+      props: {
+        tabs: [
+          { label: 'Pipelines', to: { name: 'repo', params: { repoId: 7 } }, exact: true },
+          { label: 'Branches', to: { name: 'repo-branches', params: { repoId: 7 } } },
+        ],
+        label: 'Repository sections',
+      },
+      global: { plugins: [nested] },
+    });
+    await flushPromises();
+
+    expect(current(wrapper).map((a) => a.text())).toEqual(['Branches']);
+
+    await nested.push('/repos/7');
+    await flushPromises();
+    expect(current(wrapper).map((a) => a.text())).toEqual(['Pipelines']);
+  });
+});

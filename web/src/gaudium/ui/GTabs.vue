@@ -1,11 +1,17 @@
 <template>
   <nav ref="nav" class="g-tabs" :aria-label="label" @keydown="onKeydown">
-    <RouterLink v-for="(tab, index) in tabs" :key="index" v-slot="{ href, navigate, isActive }" :to="tab.to" custom>
+    <RouterLink
+      v-for="(tab, index) in tabs"
+      :key="index"
+      v-slot="{ href, navigate, isActive, isExactActive }"
+      :to="tab.to"
+      custom
+    >
       <a
         :href="href"
         class="g-tabs__tab"
-        :class="{ 'g-tabs__tab--on': isActive }"
-        :aria-current="isActive ? 'page' : undefined"
+        :class="{ 'g-tabs__tab--on': tab.exact ? isExactActive : isActive }"
+        :aria-current="(tab.exact ? isExactActive : isActive) ? 'page' : undefined"
         @click="navigate"
       >
         {{ tab.label }}

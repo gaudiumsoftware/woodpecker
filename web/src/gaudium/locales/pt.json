@@ -214,6 +214,15 @@
     "not_found": {
       "title": "Página não encontrada",
       "description": "O endereço {path} não existe ou você não tem acesso a ele."
+    },
+    "repo": {
+      "sections": "Seções do repositório",
+      "default_branch": "Branch padrão",
+      "badge": "Emblema de status",
+      "forge": "Forja",
+      "tabs": {
+        "pipelines": "Pipelines"
+      }
     }
   }
 }

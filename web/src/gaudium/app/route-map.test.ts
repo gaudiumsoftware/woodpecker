@@ -26,12 +26,12 @@ vi.mock('../views/home/RepoAddView.vue', () => ({ default: 'gaudium repo add' })
 vi.mock('../views/auth/LoginView.vue', () => ({ default: 'gaudium login' }));
 vi.mock('../views/auth/CliAuthView.vue', () => ({ default: 'gaudium cli auth' }));
 vi.mock('../views/misc/NotFoundView.vue', () => ({ default: 'gaudium not found' }));
+vi.mock('../views/repo/RepoLayout.vue', () => ({ default: 'gaudium repo layout' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
-  '/repos/:repoId',
   'repo',
   'repo-branches',
   'repo-branch',
@@ -136,6 +136,14 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('login'))).toBe('gaudium login');
     expect(byName('login')?.meta.layout).toBe('blank');
     expect(await viewOf(app.find((r) => r.path === '/cli/auth'))).toBe('gaudium cli auth');
+  });
+
+  it('renders the Gaudium repository layout around every repository page', async () => {
+    // The unnamed parent; the `repo` page is its empty child, with the same path.
+    const layout = app.find((r) => r.path === '/repos/:repoId' && r.name === undefined);
+
+    expect(await viewOf(layout)).toBe('gaudium repo layout');
+    expect(layout?.props).toEqual({ default: true });
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

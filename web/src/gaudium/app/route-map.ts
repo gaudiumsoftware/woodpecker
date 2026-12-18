@@ -7,6 +7,7 @@ type Loader = () => Promise<unknown>;
 // The Gaudium view of each upstream route, by route name, or by full path for the wrappers that
 // have no name. A route missing here keeps the upstream view; route-map.test.ts lists those.
 export const GAUDIUM_VIEWS: Record<string, Loader> = {
+  '/repos/:repoId': async (): Promise<unknown> => import('../views/repo/RepoLayout.vue'),
   '/repos/:repoId/pipeline/:pipelineId': async (): Promise<unknown> => import('../views/PipelineWrapper.vue'),
   'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
   repos: async (): Promise<unknown> => import('../views/home/HomeView.vue'),

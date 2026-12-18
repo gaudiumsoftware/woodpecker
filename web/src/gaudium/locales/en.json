@@ -214,6 +214,15 @@
     "not_found": {
       "title": "Page not found",
       "description": "The address {path} does not exist or you have no access to it."
+    },
+    "repo": {
+      "sections": "Repository sections",
+      "default_branch": "Default branch",
+      "badge": "Status badge",
+      "forge": "Forge",
+      "tabs": {
+        "pipelines": "Pipelines"
+      }
     }
   }
 }
