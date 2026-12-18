@@ -10,6 +10,12 @@
       "list": "Workflows and steps",
       "tabs": "Pipeline sections",
       "tab_workflows": "Workflows",
+      "view": {
+        "label": "View",
+        "graph": "Graph",
+        "timeline": "Timeline",
+        "list": "List"
+      },
       "summary": {
         "title": "Summary",
         "duration": "Duration",
