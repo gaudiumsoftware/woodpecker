@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { WebhookEvents } from '~/lib/api/types';
@@ -7,6 +7,13 @@ import type { Pipeline, PipelineWorkflow } from '~/lib/api/types';
 
 import { testI18n } from '../../ui/test-i18n';
 import PipelineList from './PipelineList.vue';
+
+const _get = vi.fn<(path: string, opts?: { silent?: boolean }) => Promise<unknown>>();
+vi.mock('~/compositions/useApiClient', () => ({ default: () => ({ _get }) }));
+
+const notify = vi.fn();
+vi.mock('~/compositions/useNotifications', () => ({ default: () => ({ notify }) }));
+vi.mock('@kyvg/vue3-notification', () => ({ notify, useNotification: () => ({ notify }) }));
 
 const view = { template: '<div />' };
 const router = createRouter({
@@ -40,6 +47,7 @@ function pipeline(number: number, extra: Partial<Pipeline> = {}): Pipeline {
 
 function mountList(props: {
   pipelines: Pipeline[] | undefined;
+  repoId?: number;
   loading?: boolean;
   hasMore?: boolean;
   autoLoad?: boolean;
@@ -60,8 +68,16 @@ const field = (wrapper: Wrapper, name: string, row = 0) =>
 enableAutoUnmount(afterEach);
 
 beforeEach(async () => {
+  vi.clearAllMocks();
   await router.push('/repos/7');
 });
+
+function stripTitles(wrapper: Wrapper, row: number) {
+  const rowWrapper = wrapper.findAll('.g-prow')[row];
+  return rowWrapper.findAll('.g-strip__item').map((i) => i.attributes('title'));
+}
+
+const statesPath = (numbers: number[]) => `/api/gaudium/repos/7/pipelines/workflow-states?numbers=${numbers.join(',')}`;
 
 describe('pipelineList', () => {
   it('shows the status, number, first line of the message, author, ref, event and commit of each pipeline', () => {
@@ -164,5 +180,78 @@ describe('pipelineList', () => {
     const wrapper = mountList({ pipelines: [], loading: true });
 
     expect(wrapper.find('.g-empty').exists()).toBe(false);
+  });
+
+  describe('workflow strip of every row', () => {
+    it('asks the workflow states of the loaded page in one request and draws them on each row', async () => {
+      _get.mockResolvedValue({
+        '107': [
+          { name: 'build', state: 'success' },
+          { name: 'test', state: 'failure' },
+        ],
+        '106': [{ name: 'build', state: 'running' }],
+      });
+      const wrapper = mountList({ repoId: 7, pipelines: [pipeline(107), pipeline(106), pipeline(105)] });
+      await flushPromises();
+
+      expect(_get).toHaveBeenCalledTimes(1);
+      expect(_get).toHaveBeenCalledWith(statesPath([107, 106, 105]), { silent: true });
+      expect(stripTitles(wrapper, 0)).toEqual(['build: success', 'test: failure']);
+      expect(stripTitles(wrapper, 1)).toEqual(['build: running']);
+      expect(wrapper.findAll('.g-prow')[2].find('.g-strip').exists()).toBe(false);
+    });
+
+    it('asks only the new pipelines when the next page loads, in one more request', async () => {
+      _get.mockResolvedValue({});
+      const first = Array.from({ length: 50 }, (_, i) => pipeline(100 - i));
+      const wrapper = mountList({ repoId: 7, pipelines: first });
+      await flushPromises();
+      _get.mockResolvedValue({ '50': [{ name: 'lint', state: 'success' }] });
+
+      await wrapper.setProps({ pipelines: [...first, pipeline(50), pipeline(49)] });
+      await flushPromises();
+
+      expect(_get).toHaveBeenCalledTimes(2);
+      expect(_get).toHaveBeenLastCalledWith(statesPath([50, 49]), { silent: true });
+      expect(stripTitles(wrapper, 50)).toEqual(['lint: success']);
+    });
+
+    it('splits more than 50 new pipelines into requests of at most 50 numbers', async () => {
+      _get.mockResolvedValue({});
+      const many = Array.from({ length: 60 }, (_, i) => pipeline(60 - i));
+      mountList({ repoId: 7, pipelines: many });
+      await flushPromises();
+
+      expect(_get).toHaveBeenCalledTimes(2);
+      expect(_get).toHaveBeenNthCalledWith(1, statesPath(many.slice(0, 50).map((p) => p.number)), { silent: true });
+      expect(_get).toHaveBeenNthCalledWith(2, statesPath(many.slice(50).map((p) => p.number)), { silent: true });
+    });
+
+    it('prefers the live workflows of the store over the fetched ones', async () => {
+      _get.mockResolvedValue({ '107': [{ name: 'build', state: 'running' }] });
+      const live = [{ pid: 1, name: 'build', state: 'success' }] as PipelineWorkflow[];
+      const wrapper = mountList({ repoId: 7, pipelines: [pipeline(107), pipeline(106, { workflows: live })] });
+      await flushPromises();
+
+      expect(_get).toHaveBeenCalledWith(statesPath([107]), { silent: true });
+      expect(stripTitles(wrapper, 0)).toEqual(['build: running']);
+      expect(stripTitles(wrapper, 1)).toEqual(['build: success']);
+
+      await wrapper.setProps({
+        pipelines: [pipeline(107, { workflows: [{ pid: 1, name: 'build', state: 'failure' }] as PipelineWorkflow[] })],
+      });
+      expect(stripTitles(wrapper, 0)).toEqual(['build: failure']);
+      expect(_get).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the rows without a strip and shows no toast when the request fails', async () => {
+      _get.mockRejectedValue(new Error('500'));
+      const wrapper = mountList({ repoId: 7, pipelines: [pipeline(107)] });
+      await flushPromises();
+
+      expect(wrapper.findAll('.g-prow')).toHaveLength(1);
+      expect(wrapper.find('.g-strip').exists()).toBe(false);
+      expect(notify).not.toHaveBeenCalled();
+    });
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ApiRequestError } from '~/lib/api/client';
 
-import { getRecentRepoStatuses, getRepoInsights } from './gaudium-api';
+import { getRecentRepoStatuses, getRepoInsights, getWorkflowStates } from './gaudium-api';
 import type { RepoInsights, RepoRecent } from './gaudium-api';
 
 function client(result: () => Promise<unknown>) {
@@ -73,5 +73,28 @@ describe('getRepoInsights', () => {
     });
 
     await expect(getRepoInsights(api, 42)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('getWorkflowStates', () => {
+  it('asks the workflow states of the given pipeline numbers in one call, quietly', async () => {
+    const states = { '12': [{ name: 'build', state: 'success' }] };
+    const api = client(async () => states);
+
+    const result = await getWorkflowStates(api, 42, [12, 11, 10]);
+
+    expect(api._get).toHaveBeenCalledTimes(1);
+    expect(api._get).toHaveBeenCalledWith('/api/gaudium/repos/42/pipelines/workflow-states?numbers=12,11,10', {
+      silent: true,
+    });
+    expect(result).toEqual(states);
+  });
+
+  it('propagates the client error', async () => {
+    const api = client(async () => {
+      throw new ApiRequestError('Bad Request', 400);
+    });
+
+    await expect(getWorkflowStates(api, 42, [1])).rejects.toMatchObject({ status: 400 });
   });
 });

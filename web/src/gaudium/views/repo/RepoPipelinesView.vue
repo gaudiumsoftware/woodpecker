@@ -1,7 +1,13 @@
 <template>
   <RepoInsightsPanel :insights="insights">
     <GCard :title="$t('gaudium.repo.tabs.pipelines')" :description="$t('gaudium.repo.list.newest_first')" flush>
-      <PipelineList :pipelines="pipelines" :loading="loading" :has-more="hasMore" @load-more="loadMore" />
+      <PipelineList
+        :pipelines="pipelines"
+        :repo-id="repo.id"
+        :loading="loading"
+        :has-more="hasMore"
+        @load-more="loadMore"
+      />
     </GCard>
   </RepoInsightsPanel>
 </template>

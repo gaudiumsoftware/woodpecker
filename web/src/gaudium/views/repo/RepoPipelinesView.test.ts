@@ -60,6 +60,8 @@ function pipeline(number: number): Pipeline {
 async function mountView(pipelines: Pipeline[], insights: () => Promise<unknown> = async () => INSIGHTS) {
   _get.mockImplementation(async (path) => {
     if (path === '/api/gaudium/repos/7/insights') return insights();
+    if (path.startsWith('/api/gaudium/repos/7/pipelines/workflow-states?'))
+      return { '2': [{ name: 'build', state: 'success' }] };
     throw new Error(`unexpected ${path}`);
   });
   const store = usePipelineStore();
@@ -85,11 +87,15 @@ beforeEach(async () => {
 });
 
 describe('repoPipelinesView', () => {
+  // Two data requests besides the list: the metrics with the failing steps, and the workflow
+  // states of the listed page.
   it('gets the metrics and the failing steps in one request, beside the list', async () => {
     const wrapper = await mountView([pipeline(2), pipeline(1)]);
 
-    expect(_get).toHaveBeenCalledTimes(1);
+    expect(_get).toHaveBeenCalledTimes(2);
     expect(_get).toHaveBeenCalledWith('/api/gaudium/repos/7/insights', { silent: true });
+    expect(_get).toHaveBeenCalledWith('/api/gaudium/repos/7/pipelines/workflow-states?numbers=2,1', { silent: true });
+    expect(wrapper.findAll('.g-prow')[0].find('.g-strip__item').attributes('title')).toBe('build: success');
     expect(wrapper.find('[data-metric="success"] .g-metric__value').text()).toBe('90%');
     expect(wrapper.find('.g-insights__step-name').text()).toBe('e2e');
     expect(wrapper.findAll('.g-prow').map((r) => r.find('[data-field="number"]').text())).toEqual(['#2', '#1']);

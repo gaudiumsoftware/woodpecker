@@ -8,7 +8,12 @@
       <span class="g-plist__right">{{ $t('gaudium.repo.list.duration') }}</span>
       <span class="g-plist__right">{{ $t('gaudium.repo.list.age') }}</span>
     </div>
-    <PipelineRow v-for="pipeline in pipelines" :key="pipeline.id" :pipeline="pipeline" />
+    <PipelineRow
+      v-for="pipeline in pipelines"
+      :key="pipeline.id"
+      :pipeline="pipeline"
+      :workflow-states="states.get(pipeline.number)"
+    />
     <GEmptyState
       v-if="!loading && pipelines?.length === 0"
       icon="list-group"
@@ -22,19 +27,25 @@
 <script lang="ts" setup>
 import type { Pipeline } from '~/lib/api/types';
 
+import { useWorkflowStates } from '../../composables/useWorkflowStates';
 import GEmptyState from '../../ui/GEmptyState.vue';
 import GLoadMore from '../../ui/GLoadMore.vue';
 import PipelineRow from './PipelineRow.vue';
 
 // The pipelines of a repository, newest first (upstream PipelineList): one row per pipeline
 // linking to its page, the empty state, and the next page on scroll or with "Load more". Used by
-// the Pipelines tab and the lists of one branch or one pull request.
+// the Pipelines tab and the lists of one branch or one pull request. The workflow states of the
+// rows come in one request per loaded page.
 const {
+  repoId = undefined,
+  pipelines,
   hasMore = false,
   loading = false,
   autoLoad = true,
 } = defineProps<{
   pipelines: Pipeline[] | undefined;
+  // The repository of the pipelines; without it the rows show only the workflows of the store.
+  repoId?: number;
   loading?: boolean;
   hasMore?: boolean;
   // Off where the list is a filter over pages loaded for the whole repository.
@@ -45,6 +56,11 @@ const {
 const emit = defineEmits<{
   loadMore: [];
 }>();
+
+const { states } = useWorkflowStates(
+  () => repoId,
+  () => pipelines,
+);
 </script>
 
 <style scoped>

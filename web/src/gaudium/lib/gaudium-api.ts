@@ -47,3 +47,20 @@ export async function getRecentRepoStatuses(client: Client, n = 10): Promise<Rep
 export async function getRepoInsights(client: Client, repoId: number): Promise<RepoInsights> {
   return (await client._get(`/api/gaudium/repos/${repoId}/insights`, { silent: true })) as RepoInsights;
 }
+
+export interface WorkflowState {
+  name: string;
+  state: PipelineStatus;
+}
+
+// Workflows of the given pipelines of a repository, by pipeline number (as a JSON key), ordered by
+// pid; numbers without a pipeline are left out. At most 50 numbers per call.
+export async function getWorkflowStates(
+  client: Client,
+  repoId: number,
+  numbers: number[],
+): Promise<Record<string, WorkflowState[]>> {
+  return (await client._get(`/api/gaudium/repos/${repoId}/pipelines/workflow-states?numbers=${numbers.join(',')}`, {
+    silent: true,
+  })) as Record<string, WorkflowState[]>;
+}

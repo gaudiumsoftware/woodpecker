@@ -13,7 +13,8 @@ import RepoBranchView from './RepoBranchView.vue';
 
 const getRepoBranches = vi.fn<(repoId: number, opts: { page: number }) => Promise<string[]>>();
 const getPipelineList = vi.fn<(repoId: number, opts: { page?: number; perPage?: number }) => Promise<Pipeline[]>>();
-vi.mock('~/compositions/useApiClient', () => ({ default: () => ({ getRepoBranches, getPipelineList }) }));
+const _get = vi.fn<(path: string, opts?: { silent?: boolean }) => Promise<unknown>>();
+vi.mock('~/compositions/useApiClient', () => ({ default: () => ({ getRepoBranches, getPipelineList, _get }) }));
 
 const view = { template: '<div />' };
 const router = createRouter({
@@ -131,6 +132,16 @@ describe('repoBranchView', () => {
     expect(wrapper.find('h2').text()).toBe('Pipelines for branch "main"');
     expect(wrapper.findAll('[data-field="number"]').map((n) => n.text())).toEqual(['#3', '#1']);
     expect(wrapper.find('.g-refs-head__back').attributes('href')).toBe('/repos/7/branches');
+  });
+
+  it('draws the workflow strip of the branch pipelines from one request', async () => {
+    _get.mockResolvedValue({ '3': [{ name: 'build', state: 'failure' }] });
+    const wrapper = mountBranch('main');
+    await flushPromises();
+
+    expect(_get).toHaveBeenCalledTimes(1);
+    expect(_get).toHaveBeenCalledWith('/api/gaudium/repos/7/pipelines/workflow-states?numbers=3,1', { silent: true });
+    expect(wrapper.find('.g-strip__item').attributes('title')).toBe('build: failure');
   });
 
   it('filters by a branch with special characters in its name', () => {

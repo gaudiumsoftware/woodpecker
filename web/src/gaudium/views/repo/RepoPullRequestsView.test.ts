@@ -13,7 +13,8 @@ import RepoPullRequestView from './RepoPullRequestView.vue';
 
 const getRepoPullRequests = vi.fn<(repoId: number, opts: { page: number }) => Promise<PullRequest[]>>();
 const getPipelineList = vi.fn<(repoId: number, opts: { page?: number; perPage?: number }) => Promise<Pipeline[]>>();
-vi.mock('~/compositions/useApiClient', () => ({ default: () => ({ getRepoPullRequests, getPipelineList }) }));
+const _get = vi.fn<(path: string, opts?: { silent?: boolean }) => Promise<unknown>>();
+vi.mock('~/compositions/useApiClient', () => ({ default: () => ({ getRepoPullRequests, getPipelineList, _get }) }));
 
 const view = { template: '<div />' };
 const router = createRouter({
@@ -127,6 +128,16 @@ describe('repoPullRequestView', () => {
     expect(wrapper.findAll('[data-field="number"]').map((n) => n.text())).toEqual(['#3', '#1']);
     expect(wrapper.find('.g-refs-head__back').attributes('href')).toBe('/repos/7/pull-requests');
     expect(document.title).toBe('Activity · 12 · acme/app · Woodpecker');
+  });
+
+  it('draws the workflow strip of the pull request pipelines from one request', async () => {
+    _get.mockResolvedValue({ '1': [{ name: 'test', state: 'success' }] });
+    const wrapper = mount(RepoPullRequestView, { props: { pullRequest: '12' }, global: global() });
+    await flushPromises();
+
+    expect(_get).toHaveBeenCalledTimes(1);
+    expect(_get).toHaveBeenCalledWith('/api/gaudium/repos/7/pipelines/workflow-states?numbers=3,1', { silent: true });
+    expect(wrapper.findAll('.g-prow')[1].find('.g-strip__item').attributes('title')).toBe('test: success');
   });
 
   it('shows the empty state for a pull request without pipelines', () => {

@@ -10,6 +10,7 @@
   <GCard flush>
     <PipelineList
       :pipelines="pipelines"
+      :repo-id="repo.id"
       :loading="loading"
       :has-more="hasMore"
       :auto-load="false"

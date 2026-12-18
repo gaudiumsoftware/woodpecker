@@ -52,6 +52,7 @@ import type { Pipeline } from '~/lib/api/types';
 
 import { useStatusText } from '../../composables/useStatusText';
 import { formatDuration } from '../../lib/duration';
+import type { WorkflowState } from '../../lib/gaudium-api';
 import GStatusStrip from '../../ui/GStatusStrip.vue';
 import { statusTone } from '../../ui/tone';
 import type { StripItem } from '../../ui/tone';
@@ -61,6 +62,8 @@ import { useEventText } from '../../ui/useEventText';
 // event and ref, commit, the statuses of its workflows, duration (ticking while it runs) and age.
 const props = defineProps<{
   pipeline: Pipeline;
+  // Fetched for the list; the workflows of the store, kept live, win when present.
+  workflowStates?: WorkflowState[];
 }>();
 
 const { t } = useI18n();
@@ -89,13 +92,16 @@ const durationTitle = computed(() =>
   elapsed.value > 0 ? t('repo.pipeline.duration', { duration: durationAsNumber(elapsed.value) }) : undefined,
 );
 
-// The list API leaves the workflows out; they show once the pipeline store has them (live
-// updates, or a pipeline opened in this session).
-const workflows = computed<StripItem[]>(() =>
-  [...(props.pipeline.workflows ?? [])]
-    .sort((a, b) => a.pid - b.pid)
-    .map((workflow) => ({ status: workflow.state, title: `${workflow.name}: ${statusText(workflow.state)}` })),
-);
+// The list API leaves the workflows out: the store has them for live updates and pipelines
+// opened in this session; the list fetches the others, already ordered by pid.
+const workflows = computed<StripItem[]>(() => {
+  const live = props.pipeline.workflows;
+  const ordered = live?.length ? [...live].sort((a, b) => a.pid - b.pid) : (props.workflowStates ?? []);
+  return ordered.map((workflow) => ({
+    status: workflow.state,
+    title: `${workflow.name}: ${statusText(workflow.state)}`,
+  }));
+});
 </script>
 
 <style scoped>
