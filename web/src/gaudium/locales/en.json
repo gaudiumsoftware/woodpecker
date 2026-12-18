@@ -301,6 +301,20 @@
       "view_source": "View at the source",
       "pr_chip": "Exposed to pull requests",
       "pr_exposed": "Available to pull requests: {names}. A malicious pull request can read the value. If the repository accepts pull requests from outside, remove the Pull Request event or require approval."
+    },
+    "registries": {
+      "columns": {
+        "address": "Address",
+        "username": "Username"
+      },
+      "empty": "Add credentials so pipelines can pull private images.",
+      "server_tag": "from the server",
+      "edit_title": "Edit registry {address}",
+      "view_title": "Registry {address}",
+      "readonly_note": "This registry comes from the server configuration and cannot be changed here.",
+      "password_keep": "The stored password is not shown. Leave it empty to keep it.",
+      "delete_title": "Delete the credentials of {address}?",
+      "delete_effect": "Private images from this registry will no longer be pulled."
     }
   }
 }

@@ -301,6 +301,20 @@
       "view_source": "Ver na origem",
       "pr_chip": "Exposto a pull requests",
       "pr_exposed": "Disponíveis em pull requests: {names}. Um pull request malicioso pode ler o valor. Se o repositório aceita pull requests de fora, tire o evento Pull Request ou exija aprovação."
+    },
+    "registries": {
+      "columns": {
+        "address": "Endereço",
+        "username": "Usuário"
+      },
+      "empty": "Adicione credenciais para os pipelines baixarem imagens privadas.",
+      "server_tag": "do servidor",
+      "edit_title": "Editar registry {address}",
+      "view_title": "Registry {address}",
+      "readonly_note": "Este registry vem da configuração do servidor e não pode ser alterado aqui.",
+      "password_keep": "A senha guardada não aparece. Deixe vazio para manter.",
+      "delete_title": "Excluir as credenciais de {address}?",
+      "delete_effect": "Imagens privadas desse registry deixam de ser baixadas."
     }
   }
 }
