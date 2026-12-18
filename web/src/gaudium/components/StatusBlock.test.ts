@@ -99,7 +99,9 @@ describe('statusBlock', () => {
     const variants = [1, 2, 3].map((pid) => ({ pid }) as never);
     const wrapper = mountBlock({ node: node('success', 1000, 1010, { variants }), selected: true });
 
-    expect(wrapper.text()).toContain('3 variants');
+    expect(wrapper.get('.g-block__variants').text()).toBe('×3');
+    expect(wrapper.get('.g-block__variants').attributes('title')).toBe('3 variants');
+    expect(wrapper.attributes('aria-label')).toBe('build, 3 variants, success, 00:10');
     expect(wrapper.attributes('aria-pressed')).toBe('true');
   });
 

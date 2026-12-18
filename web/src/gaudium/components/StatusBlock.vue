@@ -21,8 +21,9 @@
   >
     <PipelineStatusIcon class="g-block__icon" :status="node.status" :service="isService" />
     <span class="g-block__name">{{ node.label }}</span>
-    <span v-if="variants > 0" class="g-block__variants">{{
-      $t('gaudium.pipeline.variants', { count: variants })
+    <!-- A short count leaves the name room next to a long status; the full text is in the title. -->
+    <span v-if="variants > 0" class="g-block__variants" :title="variantsText">{{
+      $t('gaudium.pipeline.variants_short', { count: variants })
     }}</span>
     <span class="g-block__time">{{ timeText }}</span>
     <span
@@ -41,6 +42,7 @@
 <script lang="ts" setup>
 import { useIntervalFn } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import PipelineStatusIcon from '~/components/repo/pipeline/PipelineStatusIcon.vue';
 import { pipelineStatusColors } from '~/components/repo/pipeline/pipeline-status';
@@ -70,6 +72,7 @@ const emit = defineEmits<{
   select: [node: GraphNode];
 }>();
 
+const { t } = useI18n();
 const { durationAsNumber } = useDate();
 const statusText = useStatusText();
 
@@ -89,6 +92,9 @@ watch(
 const tone = computed(() => pipelineStatusColors[node.status]);
 const isService = computed(() => (node.ref as GStep).type === StepType.Service);
 const variants = computed(() => node.variants?.length ?? 0);
+const variantsText = computed(() =>
+  variants.value > 0 ? t('gaudium.pipeline.variants', { count: variants.value }) : undefined,
+);
 
 const duration = computed(() => {
   const started = node.started ?? 0;
@@ -104,7 +110,9 @@ const share = computed(() =>
 );
 
 const ariaLabel = computed(() =>
-  [node.label, statusText(node.status), duration.value].filter((part) => part !== undefined).join(', '),
+  [node.label, variantsText.value, statusText(node.status), duration.value]
+    .filter((part) => part !== undefined)
+    .join(', '),
 );
 </script>
 

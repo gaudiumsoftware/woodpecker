@@ -3,6 +3,7 @@
     "pipeline": {
       "classic_page": "Página de pipeline clássica",
       "variants": "{count} variantes",
+      "variants_short": "×{count}",
       "parallel": "em paralelo",
       "detached": "Services e steps em segundo plano",
       "show_all": "Mostrar todos (mais {count})",
