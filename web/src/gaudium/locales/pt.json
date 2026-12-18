@@ -384,6 +384,37 @@
           "name": "Organização"
         }
       }
+    },
+    "agents": {
+      "columns": {
+        "agent": "Agente"
+      },
+      "filter": {
+        "label": "Filtrar agentes pelo contato",
+        "all": "Todos",
+        "online": "Online",
+        "stale": "Sem contato",
+        "never": "Nunca conectaram"
+      },
+      "contact": {
+        "online": "Em contato nos últimos 10 minutos",
+        "stale": "Sem contato há mais de 10 minutos",
+        "never": "Nunca conectou"
+      },
+      "summary": {
+        "of_total": "de {total} registrados",
+        "stale": "há mais de 10 minutos sem contato",
+        "never": "registrados, nunca conectaram"
+      },
+      "empty": {
+        "admin": "Registre um agente para este servidor rodar pipelines.",
+        "org": "Registre um agente para rodar os pipelines desta organização numa máquina dedicada. Até lá eles rodam nos agentes do servidor.",
+        "user": "Registre um agente para rodar os pipelines dos seus repositórios pessoais numa máquina sua."
+      },
+      "no_match": "Nenhum agente neste filtro.",
+      "edit_title": "Agente {name}",
+      "delete_title": "Excluir o agente {name}?",
+      "created_note": "Agente criado. Copie o token agora e configure-o como WOODPECKER_AGENT_SECRET no agente."
     }
   }
 }
