@@ -41,6 +41,9 @@ steps:
     depends_on: [vendor, build-web]
     image: *xgo_image
     commands:
+      # o alvo do Makefile termina listando dist/ com `tree`, que a imagem do xgo não traz
+      - apt update
+      - apt install -y tree
       - make cross-compile-server
     environment:
       PLATFORMS: 'linux|amd64'
