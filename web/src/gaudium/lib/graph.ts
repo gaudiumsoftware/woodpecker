@@ -45,7 +45,7 @@ export function buildWorkflowGraph(pipeline: Pipeline): WorkflowGraph {
   return { nodes, edges: edgesFrom(deps, new Set(groups.keys())) };
 }
 
-function stepNode(step: GStep): GraphNode {
+export function stepNode(step: GStep): GraphNode {
   return {
     id: step.name,
     label: step.name,
