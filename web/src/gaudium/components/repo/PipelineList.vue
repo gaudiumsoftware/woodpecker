@@ -50,7 +50,7 @@ const emit = defineEmits<{
 <style scoped>
 .g-plist__head {
   display: grid;
-  grid-template-columns: 20px 56px minmax(0, 1fr) 200px 92px 96px;
+  grid-template-columns: 20px 56px minmax(0, 1fr) 180px 112px 96px;
   gap: 16px;
   padding: 10px 18px;
   border-bottom: 1px solid var(--g-border);

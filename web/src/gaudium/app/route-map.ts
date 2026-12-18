@@ -13,6 +13,7 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   'repo-branch': async (): Promise<unknown> => import('../views/repo/RepoBranchView.vue'),
   'repo-pull-requests': async (): Promise<unknown> => import('../views/repo/RepoPullRequestsView.vue'),
   'repo-pull-request': async (): Promise<unknown> => import('../views/repo/RepoPullRequestView.vue'),
+  'repo-manual': async (): Promise<unknown> => import('../views/repo/RepoManualView.vue'),
   '/repos/:repoId/pipeline/:pipelineId': async (): Promise<unknown> => import('../views/PipelineWrapper.vue'),
   'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
   repos: async (): Promise<unknown> => import('../views/home/HomeView.vue'),

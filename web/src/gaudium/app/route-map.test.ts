@@ -32,6 +32,7 @@ vi.mock('../views/repo/RepoBranchesView.vue', () => ({ default: 'gaudium repo br
 vi.mock('../views/repo/RepoBranchView.vue', () => ({ default: 'gaudium repo branch' }));
 vi.mock('../views/repo/RepoPullRequestsView.vue', () => ({ default: 'gaudium repo pull requests' }));
 vi.mock('../views/repo/RepoPullRequestView.vue', () => ({ default: 'gaudium repo pull request' }));
+vi.mock('../views/repo/RepoManualView.vue', () => ({ default: 'gaudium repo manual' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
@@ -49,7 +50,6 @@ const PENDING = [
   'repo-settings-badge',
   'repo-settings-actions',
   'repo-settings-extensions',
-  'repo-manual',
   '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
   '/orgs/:orgId',
   'org',
@@ -154,6 +154,8 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('repo-branch'))).toBe('gaudium repo branch');
     expect(await viewOf(byName('repo-pull-requests'))).toBe('gaudium repo pull requests');
     expect(await viewOf(byName('repo-pull-request'))).toBe('gaudium repo pull request');
+    expect(await viewOf(byName('repo-manual'))).toBe('gaudium repo manual');
+    expect(byName('repo-manual')?.meta).toEqual({ authentication: 'required', repoHeader: true });
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

@@ -101,7 +101,7 @@ const workflows = computed<StripItem[]>(() =>
 <style scoped>
 .g-prow {
   display: grid;
-  grid-template-columns: 20px 56px minmax(0, 1fr) 200px 92px 96px;
+  grid-template-columns: 20px 56px minmax(0, 1fr) 180px 112px 96px;
   align-items: center;
   gap: 16px;
   min-height: 64px;

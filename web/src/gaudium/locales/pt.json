@@ -251,6 +251,10 @@
       },
       "branch": {
         "description": "Inclui push, implantação e cron. Pull requests ficam na aba deles."
+      },
+      "manual": {
+        "description": "Dispara um pipeline com o evento manual, sem precisar de push.",
+        "note": "Se nenhum workflow rodar no evento manual, o pipeline não é criado e você volta para a lista com um aviso."
       }
     }
   }

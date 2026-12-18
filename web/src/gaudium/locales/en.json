@@ -251,6 +251,10 @@
       },
       "branch": {
         "description": "Includes push, deploy and cron pipelines. Pull requests are in their own tab."
+      },
+      "manual": {
+        "description": "Starts a pipeline with the manual event, no push needed.",
+        "note": "If no workflow runs on the manual event, no pipeline is created and you go back to the list with a warning."
       }
     }
   }
