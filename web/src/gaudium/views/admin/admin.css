@@ -1,0 +1,114 @@
+/* Shared look of the admin sections. */
+.g-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.g-admin__toolbar {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.g-admin__toolbar > :first-child {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+
+.g-admin__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.g-admin__name-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--g-text-3);
+}
+
+.g-admin__mono {
+  font-family: var(--font-mono), monospace;
+  overflow-wrap: anywhere;
+}
+
+.g-admin__strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.g-admin__plain {
+  color: var(--g-text);
+  font-weight: 500;
+}
+
+.g-admin__plain:hover {
+  text-decoration: underline;
+}
+
+.g-admin__plain:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+.g-admin__last {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--g-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.g-admin__status {
+  width: 16px;
+  height: 16px;
+}
+
+.g-admin__muted {
+  color: var(--g-text-3);
+}
+
+.g-admin__actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.g-admin__avatar {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.g-admin__avatar--lg {
+  width: 36px;
+  height: 36px;
+}
+
+.g-admin__avatar-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.g-admin__avatar-field > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The upstream lists leave these badges out below md. */
+@media (max-width: 767.98px) {
+  .g-admin__wide {
+    display: none;
+  }
+}

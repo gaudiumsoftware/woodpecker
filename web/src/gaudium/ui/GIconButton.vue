@@ -1,5 +1,16 @@
 <template>
+  <RouterLink
+    v-if="to !== undefined"
+    :to="to"
+    class="g-ibtn"
+    :class="{ 'g-ibtn--danger': danger, 'g-ibtn--bordered': bordered }"
+    :aria-label="label"
+    :title="label"
+  >
+    <Icon :name="icon" class="g-ibtn__icon" />
+  </RouterLink>
   <button
+    v-else
     type="button"
     class="g-ibtn"
     :class="{ 'g-ibtn--danger': danger, 'g-ibtn--bordered': bordered }"
@@ -12,6 +23,9 @@
 </template>
 
 <script lang="ts" setup>
+import { RouterLink } from 'vue-router';
+import type { RouteLocationRaw } from 'vue-router';
+
 import Icon from '~/components/atomic/Icon.vue';
 import type { IconNames } from '~/components/atomic/Icon.vue';
 
@@ -22,6 +36,8 @@ defineProps<{
   danger?: boolean;
   bordered?: boolean;
   disabled?: boolean;
+  // A link to a route instead of a button (go to a repository, open its settings).
+  to?: RouteLocationRaw;
 }>();
 </script>
 

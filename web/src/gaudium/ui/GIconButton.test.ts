@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import GIconButton from './GIconButton.vue';
 
@@ -34,5 +35,21 @@ describe('gIconButton', () => {
     const wrapper = mount(GIconButton, { props: { icon: 'trash', label: 'Delete', danger: true, bordered: true } });
 
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['g-ibtn--danger', 'g-ibtn--bordered']));
+  });
+
+  it('is a link to the route when given one', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/repos/:repoId', name: 'repo', component: { template: '<div />' } }],
+    });
+    const wrapper = mount(GIconButton, {
+      props: { icon: 'chevron-right', label: 'View repository', to: { name: 'repo', params: { repoId: 7 } } },
+      global: { plugins: [router] },
+    });
+    await router.isReady();
+
+    expect(wrapper.html().startsWith('<a')).toBe(true);
+    expect(wrapper.attributes('href')).toBe('/repos/7');
+    expect(wrapper.attributes('aria-label')).toBe('View repository');
   });
 });

@@ -358,6 +358,17 @@
     "admin": {
       "info": {
         "upstream": "Fork da Gaudium baseado no upstream {commit}, sincronizado em {date}"
+      },
+      "repos": {
+        "search": "Filtrar repositórios",
+        "no_match": "Nenhum repositório corresponde a “{query}”.",
+        "columns": {
+          "name": "Repositório",
+          "last": "Último pipeline",
+          "recent": "Últimos 10"
+        },
+        "repair_title": "Reparar todos os repositórios?",
+        "repair_message": "Recria os webhooks e as permissões de todos os repositórios ativos. Pode levar alguns minutos e faz várias chamadas à API da forja."
       }
     }
   }

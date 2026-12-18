@@ -358,6 +358,17 @@
     "admin": {
       "info": {
         "upstream": "Gaudium fork based on upstream {commit}, synced on {date}"
+      },
+      "repos": {
+        "search": "Filter repositories",
+        "no_match": "No repository matches “{query}”.",
+        "columns": {
+          "name": "Repository",
+          "last": "Last pipeline",
+          "recent": "Last 10"
+        },
+        "repair_title": "Repair all repositories?",
+        "repair_message": "Recreates the webhooks and permissions of every active repository. It can take a few minutes and makes several calls to the forge API."
       }
     }
   }
