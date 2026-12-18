@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 
 import { mergeGaudiumMessages } from './i18n';
@@ -39,5 +39,23 @@ describe('mergeGaudiumMessages', () => {
 
     await expect(mergeGaudiumMessages(global, 'de')).resolves.toBeUndefined();
     expect(global.getLocaleMessage('de')).toEqual({});
+  });
+});
+
+describe('upstream locale loading', () => {
+  it('keeps the gaudium keys next to the upstream keys after switching languages', async () => {
+    const { i18n, setI18nLanguage } = await import('~/compositions/useI18n');
+    const { t } = i18n.global;
+
+    await setI18nLanguage('pt');
+    expect(t('gaudium.pipeline.classic_page')).toBe('Página de pipeline clássica');
+    expect(t('repo.pipeline.tasks')).toBe('Tarefas');
+
+    await setI18nLanguage('en');
+    await vi.waitFor(() => expect(t('gaudium.pipeline.classic_page')).toBe('Classic pipeline page'));
+    expect(t('repo.pipeline.tasks')).toBe('Tasks');
+
+    await setI18nLanguage('pt');
+    expect(t('gaudium.pipeline.classic_page')).toBe('Página de pipeline clássica');
   });
 });

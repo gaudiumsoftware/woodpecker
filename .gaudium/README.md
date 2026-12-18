@@ -35,9 +35,9 @@ Uma linha por customização que está na `gaudium`. O `sync-report.sh` lê esta
 
 Mantenha o formato `| G-NNN | ... |`: é o que o script procura.
 
-| ID    | O que muda                                                                                        | Arquivos nossos                                       | Upstream a vigiar                            | Origem |
-| ----- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------- | ------ |
-| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*` | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/` | `web/eslint.config.js`, `web/vite.config.ts` |        |
+| ID    | O que muda                                                                                        | Arquivos nossos                                       | Upstream a vigiar                                                               | Origem |
+| ----- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| G-002 | Mensagens da interface da Gaudium fora dos locales do upstream (Weblate), sob a chave `gaudium.*` | `web/src/gaudium/i18n.ts`, `web/src/gaudium/locales/` | `web/eslint.config.js`, `web/vite.config.ts`, `web/src/compositions/useI18n.ts` |        |
 
 ## Planejado
 

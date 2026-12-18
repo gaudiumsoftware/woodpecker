@@ -3,6 +3,8 @@ import { SUPPORTED_LOCALES } from 'virtual:vue-i18n-supported-locales';
 import { nextTick } from 'vue';
 import { createI18n } from 'vue-i18n';
 
+import { mergeGaudiumMessages } from '~/gaudium/i18n';
+
 import { useDate } from './useDate';
 
 export function getUserLanguage(): string {
@@ -29,6 +31,7 @@ const loadLocaleMessages = async (locale: string) => {
   const messages = (await import(`~/assets/locales/${locale}.json`)) as { default: any };
 
   i18n.global.setLocaleMessage(locale, messages.default);
+  await mergeGaudiumMessages(i18n.global, locale);
 
   return nextTick();
 };
