@@ -2,33 +2,56 @@ import { onScopeDispose, shallowRef, toValue, watch } from 'vue';
 import type { MaybeRefOrGetter, ShallowRef } from 'vue';
 
 import useApiClient from '~/compositions/useApiClient';
+import { usePipelineStore } from '~/store/pipelines';
 
 import { getRecentRepoStatuses, getRepoInsights } from '../lib/gaudium-api';
 import type { RepoInsights, RepoRecent } from '../lib/gaudium-api';
 
-// The aggregated data has no live updates of its own. While a screen shows it, a stream
-// connection is kept open, and every reconnect (after a network drop or a server restart, when
-// events may have been missed) reloads it. The upstream connection opened in main.ts is not
-// reachable from here, so this one is separate and closes with the last screen that uses it.
-const reconnectListeners = new Set<() => void>();
-let stream: EventSource | undefined;
+// Wait for a burst of updates to settle before asking again, so a pipeline with many steps
+// costs one request instead of one per event.
+export const REFRESH_DEBOUNCE_MS = 2000;
 
-function onStreamReconnect(listener: () => void): void {
-  reconnectListeners.add(listener);
-  if (!stream) {
-    let opened = false;
-    stream = useApiClient().on(() => undefined);
-    stream.onopen = () => {
-      if (opened) reconnectListeners.forEach((reload) => reload());
-      opened = true;
-    };
-  }
-  onScopeDispose(() => {
-    reconnectListeners.delete(listener);
-    if (reconnectListeners.size === 0) {
-      stream?.close();
-      stream = undefined;
+// The aggregated data has no live updates of its own. The upstream event stream (opened once in
+// main.ts by useEvents) puts every pipeline update into the pipeline store; a relevant update
+// whose status changed reloads the data. Coming back online, or back to a hidden tab, stands in
+// for "the stream reconnected": events may have been missed meanwhile.
+function refreshOnUpdates(isRelevant: (repoId: number) => boolean, reload: () => void): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = undefined;
+      reload();
+    }, REFRESH_DEBOUNCE_MS);
+  };
+
+  // The callback runs before the action, so the store still holds the previous version.
+  const stopStore = usePipelineStore().$onAction(({ name, args, store }) => {
+    if (name !== 'setPipeline') return;
+    const [repoId, pipeline] = args;
+    if (!isRelevant(repoId)) return;
+    const previous = store.pipelines.get(repoId)?.get(pipeline.number);
+    if (previous?.status === pipeline.status) return;
+    schedule();
+  }, true);
+
+  let wasHidden = document.visibilityState === 'hidden';
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') {
+      wasHidden = true;
+    } else if (wasHidden) {
+      wasHidden = false;
+      schedule();
     }
+  };
+  window.addEventListener('online', schedule);
+  document.addEventListener('visibilitychange', onVisibility);
+
+  onScopeDispose(() => {
+    stopStore();
+    clearTimeout(timer);
+    window.removeEventListener('online', schedule);
+    document.removeEventListener('visibilitychange', onVisibility);
   });
 }
 
@@ -55,7 +78,10 @@ export function useRepoStatuses() {
     apply(async () => new Map((await getRecentRepoStatuses(useApiClient())).map((repo) => [repo.repo_id, repo])));
 
   void reload();
-  onStreamReconnect(() => void reload());
+  refreshOnUpdates(
+    () => true,
+    () => void reload(),
+  );
 
   return { statuses, reload };
 }
@@ -70,7 +96,10 @@ export function useRepoInsights(repoId: MaybeRefOrGetter<number | undefined>) {
   };
 
   watch(() => toValue(repoId), reload, { immediate: true });
-  onStreamReconnect(() => void reload());
+  refreshOnUpdates(
+    (id) => id === toValue(repoId),
+    () => void reload(),
+  );
 
   return { insights, reload };
 }

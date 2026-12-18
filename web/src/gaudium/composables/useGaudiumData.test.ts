@@ -1,11 +1,14 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import WoodpeckerClient from '~/lib/api';
+import type { Pipeline } from '~/lib/api/types';
+import { usePipelineStore } from '~/store/pipelines';
 
 import type { RepoInsights, RepoRecent } from '../lib/gaudium-api';
-import { useRepoInsights, useRepoStatuses } from './useGaudiumData';
+import { REFRESH_DEBOUNCE_MS, useRepoInsights, useRepoStatuses } from './useGaudiumData';
 
 // A real client, so a failed request goes through the same path as in the app: the global
 // error handler is what shows the error toast.
@@ -15,22 +18,26 @@ client.setErrorHandler(errorToast);
 
 vi.mock('~/compositions/useApiClient', () => ({ default: () => client }));
 
-// Fake event stream: tests open and reopen it by hand.
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: unknown = null;
-  onerror: unknown = null;
-  closed = false;
-  constructor(public url: string) {
-    FakeEventSource.instances.push(this);
+// The composables must not open an event stream of their own: the upstream one already feeds the
+// stores. Any construction is counted so the tests can say so.
+const streamsOpened = vi.fn();
+class CountingEventSource {
+  constructor(url: string) {
+    streamsOpened(url);
   }
 
-  close() {
-    this.closed = true;
-  }
+  close() {}
 }
-const live = () => FakeEventSource.instances.filter((s) => !s.closed);
+
+// What the upstream stream does with an event: push the pipeline into the store.
+function streamUpdate(repoId: number, number: number, status: string) {
+  usePipelineStore().setPipeline(repoId, { number, status } as Pipeline);
+}
+
+async function afterDebounce() {
+  await vi.advanceTimersByTimeAsync(REFRESH_DEBOUNCE_MS);
+  await flushPromises();
+}
 
 type Responder = (url: string) => { status: number; body: unknown };
 let respond: Responder;
@@ -81,8 +88,9 @@ function withSetup<T>(composable: () => T) {
 enableAutoUnmount(afterEach);
 
 beforeEach(() => {
-  FakeEventSource.instances = [];
-  vi.stubGlobal('EventSource', FakeEventSource);
+  setActivePinia(createPinia());
+  streamsOpened.mockClear();
+  vi.stubGlobal('EventSource', CountingEventSource);
   vi.stubGlobal('fetch', fetchMock);
   fetchMock.mockClear();
   errorToast.mockClear();
@@ -94,6 +102,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -117,30 +127,94 @@ describe('useRepoStatuses', () => {
     expect(errorToast).not.toHaveBeenCalled();
   });
 
-  it('reloads when the event stream reconnects, not on the first connection', async () => {
+  it('reloads once, after the debounce, when the store receives a pipeline update', async () => {
+    vi.useFakeTimers();
     withSetup(() => useRepoStatuses());
     await flushPromises();
-    const [stream] = live();
 
-    stream.onopen?.();
-    await flushPromises();
+    streamUpdate(7, 1, 'running');
+    await vi.advanceTimersByTimeAsync(REFRESH_DEBOUNCE_MS - 1);
     expect(calls('/recent')).toHaveLength(1);
 
-    stream.onopen?.();
-    await flushPromises();
+    await afterDebounce();
     expect(calls('/recent')).toHaveLength(2);
   });
 
-  it('closes the stream when the last screen using it goes away', async () => {
-    const first = withSetup(() => useRepoStatuses());
-    const second = withSetup(() => useRepoInsights(5));
+  it('turns a burst of updates into a single reload', async () => {
+    vi.useFakeTimers();
+    withSetup(() => useRepoStatuses());
     await flushPromises();
-    expect(live()).toHaveLength(1);
 
-    first.wrapper.unmount();
-    expect(live()).toHaveLength(1);
-    second.wrapper.unmount();
-    expect(live()).toHaveLength(0);
+    streamUpdate(1, 4, 'running');
+    streamUpdate(2, 9, 'pending');
+    streamUpdate(1, 4, 'success');
+    await afterDebounce();
+
+    expect(calls('/recent')).toHaveLength(2);
+  });
+
+  it('does not reload for an update that leaves the status as it was', async () => {
+    vi.useFakeTimers();
+    streamUpdate(1, 4, 'running');
+    withSetup(() => useRepoStatuses());
+    await flushPromises();
+
+    streamUpdate(1, 4, 'running');
+    await afterDebounce();
+
+    expect(calls('/recent')).toHaveLength(1);
+  });
+
+  it('reloads when the browser comes back online', async () => {
+    vi.useFakeTimers();
+    withSetup(() => useRepoStatuses());
+    await flushPromises();
+
+    window.dispatchEvent(new Event('online'));
+    await afterDebounce();
+
+    expect(calls('/recent')).toHaveLength(2);
+  });
+
+  it('reloads when the page becomes visible again after being hidden', async () => {
+    vi.useFakeTimers();
+    let visibility: DocumentVisibilityState = 'visible';
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+    withSetup(() => useRepoStatuses());
+    await flushPromises();
+
+    visibility = 'hidden';
+    document.dispatchEvent(new Event('visibilitychange'));
+    await afterDebounce();
+    expect(calls('/recent')).toHaveLength(1);
+
+    visibility = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+    await afterDebounce();
+    expect(calls('/recent')).toHaveLength(2);
+  });
+
+  it('never opens an event stream of its own', async () => {
+    vi.useFakeTimers();
+    withSetup(() => useRepoStatuses());
+    withSetup(() => useRepoInsights(5));
+    streamUpdate(5, 1, 'running');
+    await afterDebounce();
+
+    expect(streamsOpened).not.toHaveBeenCalled();
+  });
+
+  it('stops listening when the screen goes away', async () => {
+    vi.useFakeTimers();
+    const { wrapper } = withSetup(() => useRepoStatuses());
+    await flushPromises();
+    wrapper.unmount();
+
+    streamUpdate(1, 4, 'running');
+    window.dispatchEvent(new Event('online'));
+    await afterDebounce();
+
+    expect(calls('/recent')).toHaveLength(1);
   });
 });
 
@@ -205,5 +279,22 @@ describe('useRepoInsights', () => {
 
     expect(result.insights.value).toBeNull();
     expect(errorToast).not.toHaveBeenCalled();
+  });
+
+  it('reloads after the debounce for an update of its repository only', async () => {
+    vi.useFakeTimers();
+    withSetup(() => useRepoInsights(5));
+    await flushPromises();
+
+    streamUpdate(6, 1, 'success');
+    await afterDebounce();
+    expect(calls('/insights')).toHaveLength(1);
+
+    streamUpdate(5, 1, 'success');
+    await afterDebounce();
+    expect(calls('/insights').map(([url]) => url)).toEqual([
+      '/api/gaudium/repos/5/insights',
+      '/api/gaudium/repos/5/insights',
+    ]);
   });
 });
