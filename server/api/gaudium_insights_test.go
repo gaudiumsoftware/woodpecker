@@ -61,10 +61,10 @@ func gaudiumRepo(t *testing.T, s store.Store, user *model.User, name string, act
 
 // gaudiumPipeline creates the next pipeline of the repository with the given status;
 // a started pipeline waited wait seconds and, when finished, ran duration seconds.
-func gaudiumPipeline(t *testing.T, s store.Store, repo *model.Repo, status model.StatusValue, wait, duration int64) *model.Pipeline {
+func gaudiumPipeline(t *testing.T, s store.Store, repo *model.Repo, status model.StatusValue, wait, duration int64, steps ...*model.Step) *model.Pipeline {
 	t.Helper()
 	pipeline := &model.Pipeline{RepoID: repo.ID, Status: status, Event: model.EventPush}
-	require.NoError(t, s.CreatePipeline(pipeline))
+	require.NoError(t, s.CreatePipeline(pipeline, steps...))
 	if wait >= 0 {
 		pipeline.Started = pipeline.Created + wait
 		if duration >= 0 {
@@ -186,6 +186,75 @@ func TestGaudiumRecentRepos(t *testing.T) {
 
 func TestGaudiumRecentReposWithoutAggregateQueries(t *testing.T) {
 	tc := getRecentRepos(t, store_mocks.NewMockStore(t), &model.User{ID: 1, Login: "alice"}, "")
+	assert.Equal(t, http.StatusInternalServerError, tc.Recorder.Code)
+	assert.Contains(t, tc.Recorder.Body.String(), "the store does not support the aggregate queries")
+}
+
+func getRepoInsights(t *testing.T, s store.Store, repo *model.Repo) *testContext {
+	t.Helper()
+	tc := newTestContext(t, s)
+	withRepo(repo, &model.Perm{Pull: true})(tc)
+	GetGaudiumRepoInsights(tc.Ctx)
+	return tc
+}
+
+func TestGaudiumRepoInsightsHandler(t *testing.T) {
+	s := newTestStore(t)
+	alice := gaudiumUser(t, s, "alice")
+	app := gaudiumRepo(t, s, alice, "app", true, model.Perm{Pull: true})
+	empty := gaudiumRepo(t, s, alice, "empty", true, model.Perm{Pull: true})
+
+	steps := func(test model.StatusValue, testFailure string) []*model.Step {
+		return []*model.Step{
+			{PID: 1, Name: "build", State: model.StatusSuccess},
+			{PID: 2, Name: "test", State: test, Failure: testFailure},
+		}
+	}
+	seed := func(status model.StatusValue, wait, duration int64, stepList []*model.Step) {
+		gaudiumPipeline(t, s, app, status, wait, duration, stepList...)
+	}
+	seed(model.StatusSuccess, 4, 100, steps(model.StatusSuccess, ""))
+	seed(model.StatusFailure, 6, 50, steps(model.StatusFailure, model.FailureFail))
+	seed(model.StatusSuccess, 8, 300, steps(model.StatusFailure, model.FailureIgnore))
+	seed(model.StatusRunning, 10, -1, steps(model.StatusRunning, ""))
+
+	t.Run("repository with pipelines", func(t *testing.T) {
+		tc := getRepoInsights(t, s, app)
+		require.Equal(t, http.StatusOK, tc.Recorder.Code, tc.Recorder.Body.String())
+
+		var insights model.RepoInsights
+		tc.decodeJSON(t, &insights)
+		assert.EqualValues(t, 4, insights.Sample)
+		require.NotNil(t, insights.SuccessRate)
+		assert.InDelta(t, 2.0/3.0, *insights.SuccessRate, 1e-9)
+		assert.EqualValues(t, 1, insights.FailedCount)
+		assert.EqualValues(t, 2, insights.SampleSuccess)
+		require.NotNil(t, insights.MedianSuccessDuration)
+		assert.EqualValues(t, 200, *insights.MedianSuccessDuration)
+		require.NotNil(t, insights.MedianQueueWait)
+		assert.EqualValues(t, 7, *insights.MedianQueueWait)
+		assert.Equal(t, []model.StepFailures{{Name: "test", Failures: 1, Runs: 3}}, insights.FailingSteps)
+		assert.Equal(t, &model.StepFailures{Name: "test", Failures: 1, Runs: 3}, insights.UnstableStep)
+	})
+
+	t.Run("repository without pipelines", func(t *testing.T) {
+		tc := getRepoInsights(t, s, empty)
+		require.Equal(t, http.StatusOK, tc.Recorder.Code)
+		assert.JSONEq(t, `{
+			"sample": 0,
+			"success_rate": null,
+			"failed_count": 0,
+			"median_success_duration": null,
+			"sample_success": 0,
+			"median_queue_wait": null,
+			"failing_steps": [],
+			"unstable_step": null
+		}`, tc.Recorder.Body.String())
+	})
+}
+
+func TestGaudiumRepoInsightsWithoutAggregateQueries(t *testing.T) {
+	tc := getRepoInsights(t, store_mocks.NewMockStore(t), &model.Repo{ID: 1, FullName: "acme/app"})
 	assert.Equal(t, http.StatusInternalServerError, tc.Recorder.Code)
 	assert.Contains(t, tc.Recorder.Body.String(), "the store does not support the aggregate queries")
 }

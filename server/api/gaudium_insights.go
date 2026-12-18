@@ -83,3 +83,28 @@ func GetGaudiumRecentRepos(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, result)
 }
+
+// GetGaudiumRepoInsights
+//
+//	@Summary		Get the health metrics of a repository
+//	@Description	Success rate, median duration of the successful pipelines and median queue wait over the last 50 pipelines, and the steps that failed the most over the last 20 finished ones. Durations are in seconds; a metric without data is null.
+//	@Router			/gaudium/repos/{repo_id}/insights [get]
+//	@Produce		json
+//	@Success		200	{object}	RepoInsights
+//	@Tags			Gaudium
+//	@Param			Authorization	header	string	true	"Insert your personal access token"	default(Bearer <personal access token>)
+//	@Param			repo_id			path	int		true	"the repository id"
+func GetGaudiumRepoInsights(c *gin.Context) {
+	gaudiumStore, ok := store.GaudiumFromContext(c)
+	if !ok {
+		c.String(http.StatusInternalServerError, gaudiumStoreUnsupported)
+		return
+	}
+
+	insights, err := gaudiumStore.RepoInsights(session.Repo(c).ID)
+	if err != nil {
+		c.String(http.StatusInternalServerError, "Error fetching the repository insights. %s", err)
+		return
+	}
+	c.JSON(http.StatusOK, insights)
+}
