@@ -7,10 +7,11 @@ import '~/gaudium/theme/theme.css';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 
-import App from '~/App.vue';
 import useEvents from '~/compositions/useEvents';
 import { i18n } from '~/compositions/useI18n';
 import { notifications } from '~/compositions/useNotifications';
+// Modified by Gaudium (G-008): mount the Gaudium root component instead of App.vue. See .gaudium/README.md.
+import App from '~/gaudium/app/GaudiumApp.vue';
 import router from '~/router';
 
 // eslint-disable-next-line ts/no-unsafe-argument
