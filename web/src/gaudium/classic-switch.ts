@@ -7,14 +7,16 @@ import { useGaudiumPrefs } from './prefs';
 // "Classic pipeline page". Route props reach the chosen page as attrs, slots go along, and the
 // preference swaps the page in place. If the Gaudium chunk fails twice (a deploy in the middle of
 // a session), the upstream page takes over until the next reload.
-export function classicSwitch(
-  classic: AsyncComponentLoader<Component>,
-  modern: AsyncComponentLoader<Component>,
-): Component {
-  const Classic: Component = defineAsyncComponent<Component>(classic);
+//
+// Loaders return `unknown` because, outside a .vue file, the type-aware lint sees `import('x.vue')`
+// as `any`.
+type Loader = () => Promise<unknown>;
+
+export function classicSwitch(classic: Loader, modern: Loader): Component {
+  const Classic: Component = defineAsyncComponent<Component>(classic as AsyncComponentLoader<Component>);
   const modernFailed = ref(false);
   const Modern: Component = defineAsyncComponent<Component>({
-    loader: modern,
+    loader: modern as AsyncComponentLoader<Component>,
     onError(error, retry, fail, attempts) {
       if (attempts <= 1) {
         retry();

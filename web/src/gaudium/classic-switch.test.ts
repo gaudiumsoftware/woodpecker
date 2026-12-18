@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 
 async function mountSwitch(modern: () => Promise<unknown> = async () => Modern) {
-  const Switch = classicSwitch(async () => Classic, modern as () => Promise<typeof Modern>);
+  const Switch = classicSwitch(async () => Classic, modern);
   const wrapper = mount(Switch, { attrs: { pipelineId: '42' }, slots: { default: () => 'tab content' } });
   await flushPromises();
   return wrapper;
