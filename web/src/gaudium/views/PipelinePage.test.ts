@@ -13,6 +13,7 @@ import SpecialStates from '../components/SpecialStates.vue';
 import StepDrawer from '../components/StepDrawer.vue';
 import {
   blockedPipeline,
+  buildPipeline,
   errorPipeline,
   failedPipeline,
   finishedPartialRestartPipeline,
@@ -494,6 +495,67 @@ describe('pipelinePage', () => {
         .map((segment) => `${segment.workflow}/${segment.label}`);
       // build passed in #41 and is not on this pipeline's path.
       expect(steps).toEqual(['unit/clone', 'unit/unit', 'integration/clone']);
+    });
+
+    // #44 reran only integration, which failed again in #43; the rest passed in #43 or in #41.
+    function secondRestart() {
+      const p43 = finishedPartialRestartPipeline();
+      p43.workflows!.find((w) => w.name === 'integration')!.state = 'failure';
+      const p44 = buildPipeline(
+        {
+          number: 44,
+          parent: 43,
+          partial_restart: true,
+          status: 'success',
+          created: 2300,
+          started: 2310,
+          finished: 2400,
+        },
+        [
+          {
+            name: 'integration',
+            depends_on: ['unit', 'test'],
+            started: 2310,
+            finished: 2400,
+            steps: [{ name: 'clone', started: 2310, finished: 2400 }],
+          },
+        ],
+      );
+      return { p43: { ...p43, status: 'failure' as const }, p44 };
+    }
+
+    it('shows a chain of partial restarts, each workflow marked with the pipeline it passed in', async () => {
+      const { p43, p44 } = secondRestart();
+      getPipeline.mockImplementation(async (_repoId, number) => {
+        if (number === 43) return p43;
+        if (number === 41) return failedPipeline();
+        throw new Error(`no pipeline #${number}`);
+      });
+      const wrapper = mountPage(p44);
+      await flushPromises();
+
+      expect(getPipeline.mock.calls).toEqual([
+        [7, 43],
+        [7, 41],
+      ]);
+      expect(workflowBlock(wrapper, 'unit').text()).toContain('in #43');
+      expect(workflowBlock(wrapper, 'build').text()).toContain('in #41');
+      expect(workflowBlock(wrapper, 'integration').classes()).not.toContain('g-block--reused');
+    });
+
+    it('keeps what #43 reused when #41 further up cannot be loaded', async () => {
+      const { p43, p44 } = secondRestart();
+      getPipeline.mockImplementation(async (_repoId, number) => {
+        if (number === 43) return p43;
+        throw new Error(`no pipeline #${number}`);
+      });
+      const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const wrapper = mountPage(p44);
+      await flushPromises();
+      errorLog.mockRestore();
+
+      expect(workflowGraph(wrapper).nodes.map((node) => node.id)).toEqual(['integration', 'unit', 'test']);
+      expect(workflowBlock(wrapper, 'unit').text()).toContain('in #43');
     });
 
     it('opens with the workflows it has when #41 cannot be loaded', async () => {
