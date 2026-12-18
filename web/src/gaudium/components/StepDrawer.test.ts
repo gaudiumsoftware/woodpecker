@@ -68,6 +68,22 @@ function mountDrawer(props: { pipeline: Pipeline; stepId: number; stats?: Histor
 }
 
 type Wrapper = ReturnType<typeof mountDrawer>;
+const logLines = (count: number): ApiLog[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    step_id: 3,
+    time: i,
+    line: i,
+    data: encode(`line ${i + 1}`),
+    type: 0,
+  }));
+const scrolledTo = vi.fn<(this: Element) => void>();
+// Lets the upstream log fetch its lines and flush them (it waits 500 ms).
+async function loadLog() {
+  await flushPromises();
+  await vi.advanceTimersByTimeAsync(600);
+  await flushPromises();
+}
 const fact = (wrapper: Wrapper, name: string) => wrapper.find(`[data-fact="${name}"] dd`);
 
 enableAutoUnmount(afterEach);
@@ -77,6 +93,9 @@ beforeEach(() => {
   vi.setSystemTime(1030 * 1000);
   getLogs.mockReset().mockResolvedValue([]);
   streamLogs.mockClear();
+  route.hash = '';
+  scrolledTo.mockReset();
+  Element.prototype.scrollIntoView = scrolledTo;
 });
 
 afterEach(() => {
@@ -176,6 +195,62 @@ describe('stepDrawer', () => {
     await nextTick();
 
     expect(document.activeElement).toBe(wrapper.get('aside').element);
+  });
+
+  it.each(['failure', 'error'] as const)('opens the log of a step in %s at its last line', async (state) => {
+    getLogs.mockResolvedValue(logLines(30));
+    mountDrawer({ pipeline: pipelineWith({ state, started: 1010, finished: 1098, exit_code: 1 }), stepId: 3 });
+    await loadLog();
+
+    expect(scrolledTo).toHaveBeenCalledTimes(1);
+    expect(scrolledTo.mock.contexts[0]).toBe(document.getElementById('L30'));
+  });
+
+  it('leaves a failed step with an empty log as it is', async () => {
+    const wrapper = mountDrawer({ pipeline: failed(), stepId: 3 });
+    await loadLog();
+
+    expect(wrapper.find('.g-drawer__log').text()).toContain('No logs');
+    expect(scrolledTo).not.toHaveBeenCalled();
+  });
+
+  it('scrolls to the end once, then leaves the log to the reader', async () => {
+    getLogs.mockResolvedValue(logLines(30));
+    const wrapper = mountDrawer({ pipeline: failed(), stepId: 3 });
+    await loadLog();
+
+    wrapper.get('.g-drawer__log').element.append(document.createElement('span'));
+    await flushPromises();
+
+    expect(scrolledTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not carry the scroll of a failed step over to the next one', async () => {
+    getLogs.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue(logLines(30));
+    const wrapper = mountDrawer({ pipeline: failed(), stepId: 3 });
+    await flushPromises();
+    await wrapper.setProps({ stepId: 2 });
+    await loadLog();
+
+    expect(getLogs).toHaveBeenLastCalledWith(7, 42, 2);
+    expect(scrolledTo).not.toHaveBeenCalled();
+  });
+
+  it('opens the log of a passing step at the top', async () => {
+    getLogs.mockResolvedValue(logLines(30));
+    mountDrawer({ pipeline: failed(), stepId: 2 });
+    await loadLog();
+
+    expect(scrolledTo).not.toHaveBeenCalled();
+  });
+
+  it('leaves a link to a log line to the upstream log', async () => {
+    route.hash = '#L5';
+    getLogs.mockResolvedValue(logLines(30));
+    mountDrawer({ pipeline: failed(), stepId: 3 });
+    await loadLog();
+
+    expect(scrolledTo.mock.contexts).not.toContain(document.getElementById('L30'));
   });
 
   it('renders nothing for a step that is not in the pipeline', () => {

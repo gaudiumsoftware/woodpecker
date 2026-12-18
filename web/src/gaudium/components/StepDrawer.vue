@@ -61,15 +61,16 @@
       </template>
     </details>
 
-    <div class="g-drawer__log">
+    <div ref="logEl" class="g-drawer__log">
       <PipelineLog :pipeline="pipeline" :step-id="stepId" @update:step-id="(id) => emit('update:stepId', id)" />
     </div>
   </aside>
 </template>
 
 <script lang="ts" setup>
-import { onKeyStroke, useIntervalFn } from '@vueuse/core';
+import { onKeyStroke, useIntervalFn, useMutationObserver } from '@vueuse/core';
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import IconButton from '~/components/atomic/IconButton.vue';
 import PipelineLog from '~/components/repo/pipeline/PipelineLog.vue';
@@ -161,6 +162,28 @@ const oldestFirst = computed(() => [...(history.value?.states ?? [])].reverse())
 
 const yamlBlock = computed(() =>
   yaml && found.value ? stepBlock(yaml, found.value.workflow.name, found.value.step.name) : undefined,
+);
+
+// The error of a failed step sits near the end of its log, so the drawer shows the end once the
+// lines arrive. A URL that points at a line keeps the upstream behaviour: it scrolls to that line.
+const route = useRoute();
+const logEl = ref<HTMLElement>();
+let toLogEnd = false;
+watch(
+  () => stepId,
+  () => (toLogEnd = ['failure', 'error'].includes(found.value?.step.state ?? '')),
+  { immediate: true },
+);
+useMutationObserver(
+  logEl,
+  () => {
+    if (!toLogEnd) return;
+    const lines = logEl.value?.querySelectorAll('a[id^="L"]') ?? [];
+    if (lines.length === 0) return;
+    toLogEnd = false;
+    if (!route.hash) lines[lines.length - 1].scrollIntoView({ block: 'nearest' });
+  },
+  { childList: true, subtree: true },
 );
 
 onKeyStroke('Escape', () => emit('close'));
