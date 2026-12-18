@@ -436,9 +436,10 @@ describe('pipelinePage', () => {
       const wrapper = await mountRestart();
 
       expect(wrapper.find('[data-reused="41"]').exists()).toBe(true);
-      const count = wrapper.getComponent(PipelineSummary).props('reused') as unknown[];
-      expect(wrapper.get('[data-metric="reused"] dd').text()).toBe(`${count.length}`);
-      expect(count.length).toBeGreaterThan(0);
+      // 10 workflows passed in #41 and were not rerun: lint, build, audit, docs, typecheck, package
+      // and the test shards 1, 2, 4 and 5. Each matrix variant counts as one.
+      expect(wrapper.get('[data-metric="reused"] dd').text()).toBe('10');
+      expect(wrapper.getComponent(PipelineSummary).props('reused')).toHaveLength(10);
     });
 
     // Mounts the same pipeline twice: once with #41 loaded, once with #41 gone.
