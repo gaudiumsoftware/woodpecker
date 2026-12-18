@@ -48,14 +48,14 @@ vi.mock('../views/admin/AdminReposView.vue', () => ({ default: 'gaudium admin re
 vi.mock('../views/admin/AdminRegistriesView.vue', () => ({ default: 'gaudium admin registries' }));
 vi.mock('../views/admin/AdminSecretsView.vue', () => ({ default: 'gaudium admin secrets' }));
 vi.mock('../views/admin/AdminInfoView.vue', () => ({ default: 'gaudium admin info' }));
+vi.mock('../views/org/OrgLayout.vue', () => ({ default: 'gaudium org layout' }));
+vi.mock('../views/org/OrgReposView.vue', () => ({ default: 'gaudium org repos' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
 const PENDING = [
   '/repos',
   '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
-  '/orgs/:orgId',
-  'org',
   '/orgs/:orgId/settings',
   'org-settings-secrets',
   'org-settings-registries',
@@ -185,6 +185,16 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('admin-settings-registries'))).toBe('gaudium admin registries');
     expect(await viewOf(byName('admin-settings-secrets'))).toBe('gaudium admin secrets');
     expect(await viewOf(byName('admin-settings'))).toBe('gaudium admin info');
+  });
+
+  it('renders the Gaudium organization wrapper and its repositories, open to guests', async () => {
+    const layout = app.find((r) => r.path === '/orgs/:orgId' && r.name === undefined);
+    const repos = app.find((r) => r.name === 'org');
+
+    expect(await viewOf(layout)).toBe('gaudium org layout');
+    expect(layout?.props).toEqual({ default: true });
+    expect(layout?.meta).toEqual({});
+    expect(await viewOf(repos)).toBe('gaudium org repos');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

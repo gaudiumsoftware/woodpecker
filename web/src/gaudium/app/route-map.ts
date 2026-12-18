@@ -45,6 +45,8 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   login: async (): Promise<unknown> => import('../views/auth/LoginView.vue'),
   '/cli/auth': async (): Promise<unknown> => import('../views/auth/CliAuthView.vue'),
   'not-found': async (): Promise<unknown> => import('../views/misc/NotFoundView.vue'),
+  '/orgs/:orgId': async (): Promise<unknown> => import('../views/org/OrgLayout.vue'),
+  org: async (): Promise<unknown> => import('../views/org/OrgReposView.vue'),
 };
 
 const RELOADED = 'gaudium:chunk-reload';

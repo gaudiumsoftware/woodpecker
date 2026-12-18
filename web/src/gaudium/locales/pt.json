@@ -446,6 +446,9 @@
       "edit_title": "Agente {name}",
       "delete_title": "Excluir o agente {name}?",
       "created_note": "Agente criado. Copie o token agora e configure-o como WOODPECKER_AGENT_SECRET no agente."
+    },
+    "org": {
+      "description": "{count} repositórios"
     }
   }
 }
