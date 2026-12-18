@@ -11,6 +11,7 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   'repo-pipeline': async (): Promise<unknown> => import('../views/PipelinePage.vue'),
   repos: async (): Promise<unknown> => import('../views/home/HomeView.vue'),
   'repo-add': async (): Promise<unknown> => import('../views/home/RepoAddView.vue'),
+  login: async (): Promise<unknown> => import('../views/auth/LoginView.vue'),
 };
 
 const RELOADED = 'gaudium:chunk-reload';

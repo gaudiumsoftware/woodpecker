@@ -197,6 +197,11 @@
     "repo_add": {
       "description": "Ative um repositório da forja para o Woodpecker rodar os pipelines dele.",
       "search": "Buscar nos seus repositórios da forja"
+    },
+    "login": {
+      "title": "Entrar no Woodpecker",
+      "with": "Entrar com {forge}",
+      "hint": "Você vai ser levado à forja para autorizar a entrada."
     }
   }
 }

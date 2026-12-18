@@ -197,6 +197,11 @@
     "repo_add": {
       "description": "Enable a forge repository so Woodpecker runs its pipelines.",
       "search": "Search your forge repositories"
+    },
+    "login": {
+      "title": "Sign in to Woodpecker",
+      "with": "Sign in with {forge}",
+      "hint": "You will be taken to the forge to authorize the sign-in."
     }
   }
 }

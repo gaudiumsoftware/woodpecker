@@ -103,6 +103,7 @@ const NON_TEXT_PAIRS: [string, string][] = [
   ['--g-focus', '--g-surface'],
   ['--g-focus', '--g-surface-2'],
   ['--g-focus', '--g-bg'],
+  ['--g-bad', '--g-surface'],
 ];
 
 function failures(theme: Theme, pairs: [string, string][], min: number): string[] {
