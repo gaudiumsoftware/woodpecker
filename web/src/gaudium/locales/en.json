@@ -18,6 +18,12 @@
         "eta": "Estimated finish",
         "no_eta": "No estimate",
         "first_failure": "Go to the first failure: {step}"
+      },
+      "critical": {
+        "title": "Critical path",
+        "queue": "Queue",
+        "wait": "Waiting for an agent",
+        "slow": "×{ratio} the median"
       }
     }
   }

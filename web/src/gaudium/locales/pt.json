@@ -18,6 +18,12 @@
         "eta": "Término previsto",
         "no_eta": "Sem previsão",
         "first_failure": "Ir para a primeira falha: {step}"
+      },
+      "critical": {
+        "title": "Caminho crítico",
+        "queue": "Fila",
+        "wait": "Espera por agente",
+        "slow": "×{ratio} da mediana"
       }
     }
   }
