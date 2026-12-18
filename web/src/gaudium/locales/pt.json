@@ -376,6 +376,13 @@
         "columns": {
           "user": "Usuário"
         }
+      },
+      "orgs": {
+        "personal": "conta pessoal",
+        "delete_title": "Excluir {name}?",
+        "columns": {
+          "name": "Organização"
+        }
       }
     }
   }

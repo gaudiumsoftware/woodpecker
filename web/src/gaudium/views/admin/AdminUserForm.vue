@@ -41,14 +41,8 @@
     </GField>
 
     <GField :label="$t('admin.settings.users.avatar_url')">
-      <div class="g-admin__avatar-field">
-        <img
-          v-if="user.avatar_url"
-          :src="user.avatar_url"
-          alt=""
-          class="g-admin__avatar g-admin__avatar--lg"
-          data-field="avatar-preview"
-        />
+      <div class="g-uform__avatar-field">
+        <img v-if="user.avatar_url" :src="user.avatar_url" alt="" class="g-uform__avatar" data-field="avatar-preview" />
         <GTextInput
           :model-value="user.avatar_url ?? ''"
           type="url"
@@ -102,4 +96,23 @@ const forgeOptions = computed(() => Array.from(forges, ([value, text]) => ({ val
 </script>
 
 <style src="../../features/manager.css" scoped></style>
-<style src="./admin.css" scoped></style>
+<style scoped>
+.g-uform__avatar-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.g-uform__avatar-field > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.g-uform__avatar {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+</style>

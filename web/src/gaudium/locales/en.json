@@ -376,6 +376,13 @@
         "columns": {
           "user": "User"
         }
+      },
+      "orgs": {
+        "personal": "personal account",
+        "delete_title": "Delete {name}?",
+        "columns": {
+          "name": "Organization"
+        }
       }
     }
   }

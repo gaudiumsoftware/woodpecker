@@ -32,7 +32,10 @@
       >
         <template #cell-name="{ row }">
           <div class="g-admin__name">
-            <router-link :to="{ name: 'repo', params: { repoId: row.id } }" class="g-admin__mono g-admin__plain">
+            <router-link
+              :to="{ name: 'repo', params: { repoId: row.id } }"
+              class="g-admin__mono g-admin__plain g-admin__nowrap"
+            >
               {{ row.full_name }}
             </router-link>
             <GBadge

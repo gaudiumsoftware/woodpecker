@@ -42,6 +42,7 @@ vi.mock('../views/repo-settings/BadgeView.vue', () => ({ default: 'gaudium repo 
 vi.mock('../views/repo-settings/ExtensionsView.vue', () => ({ default: 'gaudium repo settings extensions' }));
 vi.mock('../views/repo-settings/ActionsView.vue', () => ({ default: 'gaudium repo settings actions' }));
 vi.mock('../views/admin/AdminLayout.vue', () => ({ default: 'gaudium admin layout' }));
+vi.mock('../views/admin/AdminOrgsView.vue', () => ({ default: 'gaudium admin orgs' }));
 vi.mock('../views/admin/AdminUsersView.vue', () => ({ default: 'gaudium admin users' }));
 vi.mock('../views/admin/AdminReposView.vue', () => ({ default: 'gaudium admin repos' }));
 vi.mock('../views/admin/AdminRegistriesView.vue', () => ({ default: 'gaudium admin registries' }));
@@ -60,7 +61,6 @@ const PENDING = [
   'org-settings-registries',
   'org-settings-agents',
   '/org/:orgName/:pathMatch(.*)*',
-  'admin-settings-orgs',
   'admin-settings-agents',
   'admin-settings-queue',
   '/admin/forges',
@@ -184,6 +184,7 @@ describe('gaudiumRoutes on the upstream router', () => {
   it('renders the Gaudium admin sections', async () => {
     const byName = (name: string) => app.find((r) => r.name === name);
 
+    expect(await viewOf(byName('admin-settings-orgs'))).toBe('gaudium admin orgs');
     expect(await viewOf(byName('admin-settings-users'))).toBe('gaudium admin users');
     expect(await viewOf(byName('admin-settings-repos'))).toBe('gaudium admin repos');
     expect(await viewOf(byName('admin-settings-registries'))).toBe('gaudium admin registries');
