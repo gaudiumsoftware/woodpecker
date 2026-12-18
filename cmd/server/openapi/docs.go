@@ -788,6 +788,83 @@ const docTemplate = `{
                 }
             }
         },
+        "/gaudium/repos/{repo_id}/insights": {
+            "get": {
+                "description": "Success rate, median duration of the successful pipelines and median queue wait over the last 50 pipelines, and the steps that failed the most over the last 20 finished ones. Durations are in seconds; a metric without data is null.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Gaudium"
+                ],
+                "summary": "Get the health metrics of a repository",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the repository id",
+                        "name": "repo_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/RepoInsights"
+                        }
+                    }
+                }
+            }
+        },
+        "/gaudium/user/repos/recent": {
+            "get": {
+                "description": "For each active repository of GET /user/repos, its last n pipelines (newest first) and the median duration in seconds of the successful ones.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Gaudium"
+                ],
+                "summary": "Get the last pipelines of the user's repositories",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "pipelines per repository, from 1 to 20",
+                        "name": "n",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/RepoRecent"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/healthz": {
             "get": {
                 "description": "If everything is fine, just a 204 will be returned, a 500 signals server state is unhealthy.",
@@ -5484,6 +5561,29 @@ const docTemplate = `{
                 }
             }
         },
+        "PipelineStatus": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer"
+                },
+                "event": {
+                    "$ref": "#/definitions/WebhookEvent"
+                },
+                "finished": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "started": {
+                    "type": "integer"
+                },
+                "status": {
+                    "$ref": "#/definitions/StatusValue"
+                }
+            }
+        },
         "PullRequest": {
             "type": "object",
             "properties": {
@@ -5700,6 +5800,38 @@ const docTemplate = `{
                 }
             }
         },
+        "RepoInsights": {
+            "type": "object",
+            "properties": {
+                "failed_count": {
+                    "type": "integer"
+                },
+                "failing_steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StepFailures"
+                    }
+                },
+                "median_queue_wait": {
+                    "type": "integer"
+                },
+                "median_success_duration": {
+                    "type": "integer"
+                },
+                "sample": {
+                    "type": "integer"
+                },
+                "sample_success": {
+                    "type": "integer"
+                },
+                "success_rate": {
+                    "type": "number"
+                },
+                "unstable_step": {
+                    "$ref": "#/definitions/StepFailures"
+                }
+            }
+        },
         "RepoLastPipeline": {
             "type": "object",
             "properties": {
@@ -5893,6 +6025,23 @@ const docTemplate = `{
                 }
             }
         },
+        "RepoRecent": {
+            "type": "object",
+            "properties": {
+                "median_success_duration": {
+                    "type": "integer"
+                },
+                "pipelines": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineStatus"
+                    }
+                },
+                "repo_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "RepoVisibility": {
             "type": "string",
             "enum": [
@@ -6066,6 +6215,20 @@ const docTemplate = `{
                 },
                 "uuid": {
                     "type": "string"
+                }
+            }
+        },
+        "StepFailures": {
+            "type": "object",
+            "properties": {
+                "failures": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "runs": {
+                    "type": "integer"
                 }
             }
         },
