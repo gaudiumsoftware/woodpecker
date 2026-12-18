@@ -87,7 +87,8 @@
         "admin": "Administration",
         "account": "Your account",
         "forge": "Forge #{id}",
-        "forge_new": "New forge"
+        "forge_new": "New forge",
+        "label": "You are here"
       },
       "sections": {
         "repo": {
@@ -153,6 +154,11 @@
         "api": "API",
         "logout": "Sign out",
         "version": "Woodpecker {version}"
+      },
+      "top": {
+        "brand": "Woodpecker",
+        "admin": "Administration",
+        "login": "Sign in"
       }
     }
   }
