@@ -63,6 +63,7 @@ Ainda não está na `gaudium`. Cada item entra no registro quando for implementa
 
 ## Último sync
 
-| Data       | Upstream até | Observação                                                    |
-| ---------- | ------------ | ------------------------------------------------------------- |
-| 2026-12-18 | `393195aa8`  | Ponto de partida do fork: `gaudium` criada a partir da `main` |
+| Data       | Upstream até | Observação                                                               |
+| ---------- | ------------ | ------------------------------------------------------------------------ |
+| 2026-12-18 | `859548edc`  | 1 commit (#7756, dependências Go); sem conflito nem customização afetada |
+| 2026-12-18 | `393195aa8`  | Ponto de partida do fork: `gaudium` criada a partir da `main`            |
