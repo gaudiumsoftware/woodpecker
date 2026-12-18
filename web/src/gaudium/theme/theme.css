@@ -81,7 +81,7 @@
   /* Logs stay dark: ANSI colors are inline styles made for a dark background. */
   --wp-code-100: #18181b;
   --wp-code-200: #27272a;
-  --wp-code-300: #3f3f46;
+  --wp-code-300: #27272a; /* log body and code boxes: AA for the upstream syntax colors */
 
   --wp-code-text-100: #e4e4e7;
   --wp-code-text-alt-100: #a1a1aa;

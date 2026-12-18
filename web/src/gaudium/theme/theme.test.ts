@@ -61,6 +61,8 @@ const TEXT_PAIRS: [string, string][] = [
   ['--wp-text-100', '--wp-hint-warn-100'],
   ['--wp-code-text-100', '--wp-code-100'],
   ['--wp-code-text-alt-100', '--wp-code-100'],
+  ['--wp-code-text-100', '--wp-code-300'],
+  ['--wp-code-text-alt-100', '--wp-code-300'],
   ['--wp-code-inline-text-100', '--wp-code-inline-100'],
   ['--g-text', '--g-surface'],
   ['--g-text', '--g-bg'],
