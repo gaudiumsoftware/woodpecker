@@ -176,8 +176,6 @@ func insertGaudiumSteps(t *testing.T, s *storage, steps ...*model.Step) {
 	require.NoError(t, err)
 }
 
-func int64Ptr(v int64) *int64 { return &v }
-
 func TestGaudiumRepoInsightsEmptyRepository(t *testing.T) {
 	s, closer := newTestStore(t, new(model.Pipeline), new(model.Step))
 	defer closer()
@@ -250,12 +248,12 @@ func TestGaudiumRepoInsights(t *testing.T) {
 
 	t.Run("median duration of the successes", func(t *testing.T) {
 		assert.EqualValues(t, 2, insights.SampleSuccess)
-		assert.Equal(t, int64Ptr(200), insights.MedianSuccessDuration)
+		assert.Equal(t, new(int64(200)), insights.MedianSuccessDuration)
 	})
 
 	t.Run("pipeline without started stays out of the queue wait", func(t *testing.T) {
 		// 10, 20, 30, 40, 100
-		assert.Equal(t, int64Ptr(30), insights.MedianQueueWait)
+		assert.Equal(t, new(int64(30)), insights.MedianQueueWait)
 	})
 
 	t.Run("failing steps without allowed failures, ties by name", func(t *testing.T) {

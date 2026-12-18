@@ -254,10 +254,10 @@ func median(values []int64) *int64 {
 	}
 	sorted := slices.Clone(values)
 	slices.Sort(sorted)
-	mid := len(sorted) / 2
+	mid := len(sorted) / 2 //nolint:mnd
 	m := sorted[mid]
 	if len(sorted)%2 == 0 {
-		m = (sorted[mid-1] + sorted[mid]) / 2
+		m = (sorted[mid-1] + sorted[mid]) / 2 //nolint:mnd
 	}
 	return &m
 }

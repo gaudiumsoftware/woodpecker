@@ -40,7 +40,7 @@ const gaudiumStoreUnsupported = "the store does not support the aggregate querie
 //	@Produce		json
 //	@Success		200	{array}	RepoRecent
 //	@Tags			Gaudium
-//	@Param			Authorization	header	string	true	"Insert your personal access token"	default(Bearer <personal access token>)
+//	@Param			Authorization	header	string	true	"Insert your personal access token"			default(Bearer <personal access token>)
 //	@Param			n				query	int		false	"pipelines per repository, from 1 to 20"	default(10)
 func GetGaudiumRecentRepos(c *gin.Context) {
 	n := gaudiumRecentDefault

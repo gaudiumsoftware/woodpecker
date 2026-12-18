@@ -61,7 +61,7 @@ func gaudiumRepo(t *testing.T, s store.Store, user *model.User, name string, act
 
 // gaudiumPipeline creates the next pipeline of the repository with the given status;
 // a started pipeline waited wait seconds and, when finished, ran duration seconds.
-func gaudiumPipeline(t *testing.T, s store.Store, repo *model.Repo, status model.StatusValue, wait, duration int64, steps ...*model.Step) *model.Pipeline {
+func gaudiumPipeline(t *testing.T, s store.Store, repo *model.Repo, status model.StatusValue, wait, duration int64, steps ...*model.Step) {
 	t.Helper()
 	pipeline := &model.Pipeline{RepoID: repo.ID, Status: status, Event: model.EventPush}
 	require.NoError(t, s.CreatePipeline(pipeline, steps...))
@@ -72,7 +72,6 @@ func gaudiumPipeline(t *testing.T, s store.Store, repo *model.Repo, status model
 		}
 	}
 	require.NoError(t, s.UpdatePipeline(pipeline))
-	return pipeline
 }
 
 func mustMarshal(t *testing.T, v any) []byte {
