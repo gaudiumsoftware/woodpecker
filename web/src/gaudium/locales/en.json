@@ -77,7 +77,10 @@
       "key": "Key",
       "value": "Value",
       "empty_key": "The key cannot be empty.",
-      "duplicate_key": "This key is already in the list."
+      "duplicate_key": "This key is already in the list.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "code_line": "Line {line}"
     },
     "layout": {
       "crumbs": {

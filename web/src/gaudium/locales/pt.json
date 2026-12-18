@@ -77,7 +77,10 @@
       "key": "Chave",
       "value": "Valor",
       "empty_key": "A chave não pode ficar vazia.",
-      "duplicate_key": "Esta chave já está na lista."
+      "duplicate_key": "Esta chave já está na lista.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "code_line": "Linha {line}"
     },
     "layout": {
       "crumbs": {

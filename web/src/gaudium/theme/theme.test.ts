@@ -83,6 +83,8 @@ const TEXT_PAIRS: [string, string][] = [
   ['--g-surface', '--g-text'],
   ['--g-accent-text', '--g-surface-2'],
   ['--g-bad-text', '--g-surface-2'],
+  // The marked line of a code block.
+  ['--g-warn-text', '--g-surface-2'],
 ];
 
 // Status icons and the focus ring against the surfaces they sit on (WCAG 1.4.11, 3:1).
@@ -104,6 +106,7 @@ const NON_TEXT_PAIRS: [string, string][] = [
   ['--g-focus', '--g-surface-2'],
   ['--g-focus', '--g-bg'],
   ['--g-bad', '--g-surface'],
+  ['--g-accent', '--g-surface-2'],
 ];
 
 function failures(theme: Theme, pairs: [string, string][], min: number): string[] {
