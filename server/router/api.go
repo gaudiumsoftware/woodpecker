@@ -270,6 +270,9 @@ func apiRoutes(e *gin.RouterGroup) {
 			stream.GET("/events", api.EventStreamSSE)
 		}
 
+		// Modified by Gaudium (G-007): aggregate endpoints of the Gaudium screens. See .gaudium/README.md.
+		gaudiumRoutes(apiBase)
+
 		if zerolog.GlobalLevel() <= zerolog.DebugLevel {
 			debugger := apiBase.Group("/debug")
 			{
