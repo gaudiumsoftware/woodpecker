@@ -64,6 +64,28 @@ describe('useReusedWorkflows', () => {
     expect(reused()).toEqual(['b@42']);
   });
 
+  // The page stays mounted when it moves to another pipeline, e.g. to the one a restart created.
+  it('loads the chain of the pipeline it switches to', async () => {
+    getPipeline.mockImplementation(async (_repoId, number) => ({ 42: p42(), 41: p41() })[number]!);
+    const pipeline = ref(p41());
+    scope = effectScope();
+    const reused = scope.run(() => useReusedWorkflows(ref(7), pipeline))!;
+    await flushPromises();
+    expect(reused.value).toEqual([]);
+
+    pipeline.value = p43();
+    await flushPromises();
+
+    expect(getPipeline.mock.calls).toEqual([
+      [7, 42],
+      [7, 41],
+    ]);
+    expect(reused.value.map(({ workflow: w, pipelineNumber }) => `${w.name}@${pipelineNumber}`)).toEqual([
+      'b@42',
+      'a@41',
+    ]);
+  });
+
   it('loads nothing for a pipeline that ran in full', async () => {
     const reused = load(p41());
     await flushPromises();
