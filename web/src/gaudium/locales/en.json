@@ -315,6 +315,19 @@
       "password_keep": "The stored password is not shown. Leave it empty to keep it.",
       "delete_title": "Delete the credentials of {address}?",
       "delete_effect": "Private images from this registry will no longer be pulled."
+    },
+    "crons": {
+      "columns": {
+        "name": "Name",
+        "schedule": "Schedule",
+        "branch": "Branch",
+        "next": "Next execution"
+      },
+      "default_branch": "default ({branch})",
+      "empty": "Crons trigger pipelines on a schedule, such as a nightly build.",
+      "edit_title": "Edit cron {name}",
+      "delete_title": "Delete the cron {name}?",
+      "delete_effect": "It stops creating pipelines."
     }
   }
 }

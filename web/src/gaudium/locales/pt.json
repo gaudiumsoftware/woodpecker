@@ -315,6 +315,19 @@
       "password_keep": "A senha guardada não aparece. Deixe vazio para manter.",
       "delete_title": "Excluir as credenciais de {address}?",
       "delete_effect": "Imagens privadas desse registry deixam de ser baixadas."
+    },
+    "crons": {
+      "columns": {
+        "name": "Nome",
+        "schedule": "Agenda",
+        "branch": "Branch",
+        "next": "Próxima execução"
+      },
+      "default_branch": "padrão ({branch})",
+      "empty": "Crons disparam pipelines numa agenda, como um build toda noite.",
+      "edit_title": "Editar cron {name}",
+      "delete_title": "Excluir o cron {name}?",
+      "delete_effect": "Ele para de criar pipelines."
     }
   }
 }
