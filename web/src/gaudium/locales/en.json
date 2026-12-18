@@ -193,6 +193,10 @@
         "title": "No active repositories yet",
         "description": "Enable a forge repository to run its pipelines here."
       }
+    },
+    "repo_add": {
+      "description": "Enable a forge repository so Woodpecker runs its pipelines.",
+      "search": "Search your forge repositories"
     }
   }
 }

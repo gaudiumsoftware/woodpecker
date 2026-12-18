@@ -193,6 +193,10 @@
         "title": "Nenhum repositório ativo ainda",
         "description": "Ative um repositório da forja para rodar os pipelines dele aqui."
       }
+    },
+    "repo_add": {
+      "description": "Ative um repositório da forja para o Woodpecker rodar os pipelines dele.",
+      "search": "Buscar nos seus repositórios da forja"
     }
   }
 }
