@@ -542,6 +542,27 @@ describe('pipelinePage', () => {
       expect(workflowBlock(wrapper, 'unit').text()).toContain('in #43');
       expect(workflowBlock(wrapper, 'build').text()).toContain('in #41');
       expect(workflowBlock(wrapper, 'integration').classes()).not.toContain('g-block--reused');
+
+      // Each reused workflow opens its steps in the pipeline it passed in.
+      for (const [name, from, original] of [
+        ['build', 41, failedPipeline()],
+        ['unit', 43, p43],
+      ] as const) {
+        await workflowBlock(wrapper, name).trigger('click');
+        const notice = wrapper.get('[data-workflow-reused]');
+        expect(notice.text()).toContain(`Passed in #${from}, not run again`);
+        expect(notice.getComponent(RouterLinkStub).props('to')).toEqual({
+          name: 'repo-pipeline',
+          params: { pipelineId: `${from}`, stepId: '' },
+        });
+
+        push.mockClear();
+        await stepBlock(wrapper, 'clone').trigger('click');
+        expect(push).toHaveBeenCalledWith({
+          name: 'repo-pipeline',
+          params: { pipelineId: `${from}`, stepId: `${pid(original, name, 'clone')}` },
+        });
+      }
     });
 
     it('keeps what #43 reused when #41 further up cannot be loaded', async () => {
