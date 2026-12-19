@@ -452,6 +452,15 @@
         "description": "Preferências deste navegador.",
         "appearance": "Aparência",
         "browser_only": "Essas preferências ficam salvas só neste navegador."
+      },
+      "cli": {
+        "token_help": "Dá acesso à API com as suas permissões. Trate como uma senha.",
+        "show": "Mostrar",
+        "hide": "Ocultar",
+        "token_placeholder": "SEU_TOKEN",
+        "reset_title": "Gerar um novo token?",
+        "reset_message": "O token atual para de funcionar na hora, e você sai desta sessão. Scripts e a CLI vão precisar do token novo.",
+        "reset_confirm": "Gerar e sair"
       }
     },
     "org": {

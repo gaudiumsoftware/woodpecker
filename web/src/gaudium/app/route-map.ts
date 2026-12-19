@@ -55,6 +55,7 @@ export const GAUDIUM_VIEWS: Record<string, Loader> = {
   user: async (): Promise<unknown> => import('../views/user/UserAccountView.vue'),
   'user-secrets': async (): Promise<unknown> => import('../views/user/UserSecretsView.vue'),
   'user-registries': async (): Promise<unknown> => import('../views/user/UserRegistriesView.vue'),
+  'user-cli-and-api': async (): Promise<unknown> => import('../views/user/UserCliApiView.vue'),
 };
 
 const RELOADED = 'gaudium:chunk-reload';

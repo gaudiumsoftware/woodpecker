@@ -452,6 +452,15 @@
         "description": "Preferences of this browser.",
         "appearance": "Appearance",
         "browser_only": "These preferences are saved in this browser only."
+      },
+      "cli": {
+        "token_help": "Gives access to the API with your permissions. Treat it like a password.",
+        "show": "Show",
+        "hide": "Hide",
+        "token_placeholder": "YOUR_TOKEN",
+        "reset_title": "Generate a new token?",
+        "reset_message": "The current token stops working at once and you are signed out of this session. Scripts and the CLI will need the new token.",
+        "reset_confirm": "Reset and sign out"
       }
     },
     "org": {
