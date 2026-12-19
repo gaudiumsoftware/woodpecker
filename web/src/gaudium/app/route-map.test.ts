@@ -55,6 +55,7 @@ vi.mock('../views/org/OrgSecretsView.vue', () => ({ default: 'gaudium org secret
 vi.mock('../views/org/OrgRegistriesView.vue', () => ({ default: 'gaudium org registries' }));
 vi.mock('../views/org/OrgAgentsView.vue', () => ({ default: 'gaudium org agents' }));
 vi.mock('../views/user/UserLayout.vue', () => ({ default: 'gaudium user layout' }));
+vi.mock('../views/user/UserAccountView.vue', () => ({ default: 'gaudium user account' }));
 
 // Routes that still render the upstream view. Each task that ports a screen removes its entry
 // here and adds it to GAUDIUM_VIEWS.
@@ -63,7 +64,6 @@ const PENDING = [
   '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
   '/org/:orgName/:pathMatch(.*)*',
   '/admin/forges',
-  'user',
   'user-secrets',
   'user-registries',
   'user-cli-and-api',
@@ -223,6 +223,7 @@ describe('gaudiumRoutes on the upstream router', () => {
       'user-cli-and-api',
       'user-agents',
     ]);
+    expect(await viewOf(app.find((r) => r.name === 'user'))).toBe('gaudium user account');
   });
 
   it('sends a path that matches no route to the Gaudium not-found screen', async () => {

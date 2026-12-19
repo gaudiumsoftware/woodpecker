@@ -447,6 +447,13 @@
       "delete_title": "Delete agent {name}?",
       "created_note": "Agent created. Copy the token now and set it as WOODPECKER_AGENT_SECRET on the agent."
     },
+    "account": {
+      "general": {
+        "description": "Preferences of this browser.",
+        "appearance": "Appearance",
+        "browser_only": "These preferences are saved in this browser only."
+      }
+    },
     "org": {
       "description": "{count} repositories"
     }
