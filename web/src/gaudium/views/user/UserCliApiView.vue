@@ -7,12 +7,7 @@
 
     <GCard :title="$t('user.settings.cli_and_api.token')" :description="$t('gaudium.account.cli.token_help')">
       <template #actions>
-        <GButton
-          variant="danger"
-          :text="$t('user.settings.cli_and_api.reset_token')"
-          data-action="reset"
-          @click="confirmReset = true"
-        />
+        <GButton :text="$t('user.settings.cli_and_api.reset_token')" data-action="reset" @click="confirmReset = true" />
       </template>
 
       <div class="g-cli__token">
