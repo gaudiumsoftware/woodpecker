@@ -145,7 +145,7 @@ useWPTitle(computed(() => [t('user.settings.general.general'), t('user.settings.
 }
 
 .g-acc__link {
-  color: var(--g-accent);
+  color: var(--g-accent-text);
   text-decoration: underline;
 }
 
