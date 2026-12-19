@@ -60,7 +60,7 @@ Mantenha o formato `| G-NNN | ... |`: é o que o script procura.
 
 Ainda não está na `gaudium`. Cada item entra no registro quando for implementado.
 
-- **Nova interface**: a primeira fase entrou (G-001, G-003 e G-004). Faltam o log com barra de ferramentas e o redesenho das outras telas internas.
+- **Nova interface**: o redesenho de todas as telas entrou (G-001, G-003, G-007 e G-008). Falta o log com barra de ferramentas.
 - **Webhook**: `PerPage: 100` na lista de arquivos alterados do GitHub (`server/forge/github/github.go`) e correção do vazamento de goroutine em `server/api/hook.go`. As duas servem para o upstream também.
 - **PRs do upstream a avaliar**: #7750 e #7751 (ordem da fila), #7024 (status de commit em paralelo), #6735 (limite de recursos por step no Docker), #6727 (agente se recupera de token gRPC vencido), #7734 (log virtualizado na UI).
 

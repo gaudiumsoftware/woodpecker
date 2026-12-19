@@ -119,8 +119,12 @@ describe('useRepoStatuses', () => {
   });
 
   it('becomes null without an error toast when the endpoint fails', async () => {
-    respond = () => ({ status: 500, body: 'boom' });
     const { result } = withSetup(() => useRepoStatuses());
+    await flushPromises();
+    expect(result.statuses.value?.size).toBe(3);
+
+    respond = () => ({ status: 500, body: 'boom' });
+    await result.reload();
     await flushPromises();
 
     expect(result.statuses.value).toBeNull();

@@ -178,7 +178,7 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(byName('repo-settings-actions'))).toBe('gaudium repo settings actions');
   });
 
-  it('renders the Gaudium admin frame around the upstream sections not yet ported, still requiring a session', async () => {
+  it('renders the Gaudium admin frame around every admin section, still requiring a session', async () => {
     const layout = app.find((r) => r.path === '/admin' && r.name === undefined);
 
     expect(await viewOf(layout)).toBe('gaudium admin layout');
