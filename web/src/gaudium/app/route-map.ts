@@ -5,7 +5,9 @@ import type { RouteComponent, RouteRecordRaw } from 'vue-router';
 type Loader = () => Promise<unknown>;
 
 // The Gaudium view of each upstream route, by route name, or by full path for the wrappers that
-// have no name. A route missing here keeps the upstream view; route-map.test.ts lists those.
+// have no name. Only the upstream components that draw no screen stay (the wrappers that just render
+// their children and the redirects of deprecated paths); route-map.test.ts fails for any other route
+// without an entry here, so a route the upstream adds does not slip through with the old screen.
 export const GAUDIUM_VIEWS: Record<string, Loader> = {
   '/repos/:repoId': async (): Promise<unknown> => import('../views/repo/RepoLayout.vue'),
   repo: async (): Promise<unknown> => import('../views/repo/RepoPipelinesView.vue'),

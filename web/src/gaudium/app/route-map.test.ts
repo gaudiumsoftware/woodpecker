@@ -61,15 +61,20 @@ vi.mock('../views/user/UserRegistriesView.vue', () => ({ default: 'gaudium user 
 vi.mock('../views/user/UserCliApiView.vue', () => ({ default: 'gaudium user cli and api' }));
 vi.mock('../views/user/UserAgentsView.vue', () => ({ default: 'gaudium user agents' }));
 
-// Routes that still render the upstream view. Each task that ports a screen removes its entry
-// here and adds it to GAUDIUM_VIEWS.
-const PENDING = [
-  '/repos',
-  '/repos/:repoOwner/:repoName/:pathMatch(.*)*',
-  '/org/:orgName/:pathMatch(.*)*',
-  '/admin/forges',
-  '/:repoOwner/:repoName/:pathMatch(.*)*',
-];
+// The upstream components no route of the map replaces. They draw no screen: two wrappers that
+// only render their children, and the redirects of the deprecated paths, which look the target up
+// and replace the address. Mocked so the test can tell they are exactly these.
+vi.mock('~/views/RouterView.vue', () => ({ default: 'upstream router view' }));
+vi.mock('~/views/repo/RepoDeprecatedRedirect.vue', () => ({ default: 'upstream repo redirect' }));
+vi.mock('~/views/org/OrgDeprecatedRedirect.vue', () => ({ default: 'upstream org redirect' }));
+
+const KEPT_UPSTREAM: Record<string, string> = {
+  '/repos': 'upstream router view',
+  '/repos/:repoOwner/:repoName/:pathMatch(.*)*': 'upstream repo redirect',
+  '/org/:orgName/:pathMatch(.*)*': 'upstream org redirect',
+  '/admin/forges': 'upstream router view',
+  '/:repoOwner/:repoName/:pathMatch(.*)*': 'upstream repo redirect',
+};
 
 // Keys of every route that has a component, walking the tree as the map does.
 function keysWithComponent(routes: RouteRecordRaw[], parent = ''): string[] {
@@ -78,6 +83,11 @@ function keysWithComponent(routes: RouteRecordRaw[], parent = ''): string[] {
     const own = route.component !== undefined ? [routeKey(route, fullPath)] : [];
     return [...own, ...keysWithComponent(route.children ?? [], fullPath)];
   });
+}
+
+// The routes with a component that is neither a Gaudium view nor one of the kept upstream ones.
+function withoutGaudiumView(routes: RouteRecordRaw[]): string[] {
+  return keysWithComponent(routes).filter((key) => !(key in GAUDIUM_VIEWS) && !(key in KEPT_UPSTREAM));
 }
 
 function projection(record: RouteRecordNormalized) {
@@ -241,10 +251,27 @@ describe('gaudiumRoutes on the upstream router', () => {
     expect(await viewOf(resolved.matched.at(-1))).toBe('gaudium not found');
   });
 
-  it('lists the routes that still have no Gaudium view', () => {
-    const pending = keysWithComponent(upstream.routes).filter((key) => !(key in GAUDIUM_VIEWS));
+  it('gives every upstream route a Gaudium view, except the wrappers and redirects that draw nothing', () => {
+    expect(withoutGaudiumView(upstream.routes)).toEqual([]);
+  });
 
-    expect(pending).toEqual(PENDING);
+  it('keeps only the upstream wrappers and redirects that draw nothing', async () => {
+    const kept = app.filter((r) => routeKey(r, r.path) in KEPT_UPSTREAM && r.components?.default !== undefined);
+
+    expect(kept.map((r) => routeKey(r, r.path)).sort()).toEqual(Object.keys(KEPT_UPSTREAM).sort());
+    for (const record of kept) {
+      expect(await viewOf(record)).toBe(KEPT_UPSTREAM[routeKey(record, record.path)]);
+    }
+  });
+
+  it('fails for a route added to the upstream router without a Gaudium view', () => {
+    const fictitious: RouteRecordRaw = {
+      path: '/fictitious',
+      component: async () => 'upstream',
+      children: [{ path: 'page', name: 'fictitious-page', component: async () => 'upstream' }],
+    };
+
+    expect(withoutGaudiumView([...upstream.routes, fictitious])).toEqual(['/fictitious', 'fictitious-page']);
   });
 
   it('has no entry that matches no upstream route', () => {
